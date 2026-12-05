@@ -81,7 +81,7 @@
       <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5" data-i18n="usernameLabel">Username</label>
-          <input id="loginUsername" type="text" required autocomplete="username" placeholder="Enter registered username"
+          <input id="loginUsername" type="text" required autocomplete="username" data-i18n-placeholder="phLoginUsername" placeholder="Enter registered username"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-bidc-navy focus:border-bidc-navy outline-none text-sm transition" />
         </div>
         <div>
@@ -123,12 +123,12 @@
                   <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
                   <span id="syncStatusText">Connected to Google Cloud</span>
                 </span>
-                <button onclick="pullFromGoogleSheets(true)" title="Pull latest updates from Google Sheets" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 border border-slate-700 transition">
-                  ↻ Sync Now
+                <button onclick="pullFromGoogleSheets(true)" data-i18n-title="syncNowTitle" title="Pull latest updates from Google Sheets" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 border border-slate-700 transition">
+                  <span data-i18n="syncNowBtn">↻ Sync Now</span>
                 </button>
               </div>
               <p class="text-[11px] text-slate-300 hidden sm:block">
-                Contract: <span class="font-semibold text-white">BIDC/271025/HDKT</span> • Contractor: <span class="text-amber-200">Diamond 168</span> • Consultant: <span class="text-sky-200">Slabcheck</span>
+                <span data-i18n="headerContract">Contract:</span> <span class="font-semibold text-white">BIDC/271025/HDKT</span> • <span data-i18n="headerContractor">Contractor:</span> <span class="text-amber-200">Diamond 168</span> • <span data-i18n="headerConsultant">Consultant:</span> <span class="text-sky-200">Slabcheck</span>
               </p>
             </div>
           </div>
@@ -154,7 +154,7 @@
                 <div id="currentUserName" class="text-xs font-bold text-white leading-none">Admin</div>
                 <div id="currentUserRole" class="text-[10px] font-semibold text-amber-300 uppercase mt-0.5">ADMIN</div>
               </div>
-              <button onclick="logout()" title="Sign Out" class="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-300 hover:text-red-300 transition">
+              <button onclick="logout()" data-i18n-title="logoutTitle" title="Sign Out" class="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-300 hover:text-red-300 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
               </button>
             </div>
@@ -203,7 +203,7 @@
           <div class="text-xs font-semibold text-slate-500 uppercase" data-i18n="kpiTotal">Total Handover Items</div>
           <div class="mt-1 flex items-baseline justify-between">
             <span id="kpiTotalItems" class="text-2xl font-extrabold text-bidc-navy">252</span>
-            <span class="text-xs font-medium text-slate-400">MEP + Furniture</span>
+            <span class="text-xs font-medium text-slate-400" data-i18n="kpiTotalSub">MEP + Furniture</span>
           </div>
         </div>
 
@@ -219,7 +219,7 @@
           <div class="text-xs font-semibold text-amber-600 uppercase" data-i18n="kpiSnags">Minor Snags</div>
           <div class="mt-1 flex items-baseline justify-between">
             <span id="kpiSnagCount" class="text-2xl font-extrabold text-amber-600">0</span>
-            <span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Action Req</span>
+            <span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full" data-i18n="kpiSnagBadge">Action Req</span>
           </div>
         </div>
 
@@ -227,7 +227,7 @@
           <div class="text-xs font-semibold text-red-600 uppercase" data-i18n="kpiMissing">Missing / Mismatch</div>
           <div class="mt-1 flex items-baseline justify-between">
             <span id="kpiMissingCount" class="text-2xl font-extrabold text-red-600">0</span>
-            <span class="text-xs font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded-full">Critical</span>
+            <span class="text-xs font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded-full" data-i18n="kpiMissingBadge">Critical</span>
           </div>
         </div>
 
@@ -256,7 +256,7 @@
             <!-- Search input -->
             <div class="lg:col-span-2 relative">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input id="searchInput" type="text" oninput="renderAssetTable()" placeholder="Search ID, equipment, specs (e.g., 18000 BTU, CCTV, Teller)..."
+              <input id="searchInput" type="text" oninput="renderAssetTable()" data-i18n-placeholder="phSearch" placeholder="Search ID, equipment, specs (e.g., 18000 BTU, CCTV, Teller)..."
                 class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-bidc-navy focus:border-bidc-navy outline-none" />
             </div>
 
@@ -264,11 +264,11 @@
             <div>
               <select id="filterFloor" onchange="renderAssetTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-bidc-navy outline-none">
                 <option value="ALL" data-i18n="filterAllFloors">All Floors / Zones</option>
-                <option value="Ground Floor">Ground Floor</option>
-                <option value="Mezzanine">Mezzanine Floor</option>
-                <option value="1st Floor">1st Floor</option>
-                <option value="2nd Floor / Canteen">2nd Floor / Canteen</option>
-                <option value="Exterior / Roof / All Floors">Exterior / Roof / Building-Wide</option>
+                <option value="Ground Floor" data-i18n="floorGround">Ground Floor</option>
+                <option value="Mezzanine" data-i18n="floorMezzanine">Mezzanine Floor</option>
+                <option value="1st Floor" data-i18n="floor1st">1st Floor</option>
+                <option value="2nd Floor / Canteen" data-i18n="floor2nd">2nd Floor / Canteen</option>
+                <option value="Exterior / Roof / All Floors" data-i18n="floorExterior">Exterior / Roof / Building-Wide</option>
               </select>
             </div>
 
@@ -276,17 +276,17 @@
             <div>
               <select id="filterSystem" onchange="renderAssetTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-bidc-navy outline-none">
                 <option value="ALL" data-i18n="filterAllSystems">All Systems & Categories</option>
-                <option value="Power Supply">A.I — Power Supply</option>
-                <option value="Water Supply & Sanitary">A.II — Water & Sanitary</option>
-                <option value="Air Conditioner System">A.III — Air Conditioning</option>
-                <option value="Fire Alarm System">A.IV — Fire Alarm</option>
-                <option value="Extra Low Voltage (ELV)">A.V — ELV / CCTV / Network</option>
-                <option value="Standby Generator & EDC">A.VI-VII — Generator & EDC</option>
-                <option value="Logo Signage">B.I — Logo & Signage</option>
-                <option value="Ground Floor Furniture">B.II — Ground Floor Furniture</option>
-                <option value="Mezzanine Floor Furniture">B.III — Mezzanine Furniture</option>
-                <option value="1st Floor Furniture">B.IV — 1st Floor Furniture</option>
-                <option value="2nd Floor / Canteen Furniture">B.V — 2nd Floor / Canteen</option>
+                <option value="Power Supply" data-i18n="sysPower">A.I — Power Supply</option>
+                <option value="Water Supply & Sanitary" data-i18n="sysWater">A.II — Water & Sanitary</option>
+                <option value="Air Conditioner System" data-i18n="sysAC">A.III — Air Conditioning</option>
+                <option value="Fire Alarm System" data-i18n="sysFire">A.IV — Fire Alarm</option>
+                <option value="Extra Low Voltage (ELV)" data-i18n="sysELV">A.V — ELV / CCTV / Network</option>
+                <option value="Standby Generator & EDC" data-i18n="sysGenerator">A.VI-VII — Generator & EDC</option>
+                <option value="Logo Signage" data-i18n="sysLogo">B.I — Logo & Signage</option>
+                <option value="Ground Floor Furniture" data-i18n="sysGroundFurn">B.II — Ground Floor Furniture</option>
+                <option value="Mezzanine Floor Furniture" data-i18n="sysMezzFurn">B.III — Mezzanine Furniture</option>
+                <option value="1st Floor Furniture" data-i18n="sys1stFurn">B.IV — 1st Floor Furniture</option>
+                <option value="2nd Floor / Canteen Furniture" data-i18n="sys2ndFurn">B.V — 2nd Floor / Canteen</option>
               </select>
             </div>
 
@@ -294,10 +294,10 @@
             <div>
               <select id="filterStatus" onchange="renderAssetTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-bidc-navy outline-none">
                 <option value="ALL" data-i18n="filterAllStatuses">All Audit Statuses</option>
-                <option value="Pending">Pending Audit</option>
-                <option value="Pass">Verified / Pass</option>
-                <option value="Minor Snag">Minor Snag</option>
-                <option value="Missing">Missing / Mismatch</option>
+                <option value="Pending" data-i18n="statusPending">Pending Audit</option>
+                <option value="Pass" data-i18n="statusPass">Verified / Pass</option>
+                <option value="Minor Snag" data-i18n="statusSnag">Minor Snag</option>
+                <option value="Missing" data-i18n="statusMissing">Missing / Mismatch</option>
               </select>
             </div>
           </div>
@@ -305,13 +305,13 @@
           <!-- Quick Action Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
             <div class="text-slate-500">
-              Showing <span id="filteredCountLabel" class="font-bold text-slate-800">252</span> items
+              <span data-i18n="filterShowing">Showing</span> <span id="filteredCountLabel" class="font-bold text-slate-800">252</span> <span data-i18n="filterItems">items</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium transition">
+              <button onclick="resetFilters()" data-i18n="clearFiltersBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium transition">
                 Clear Filters
               </button>
-              <button id="btnBulkPassFiltered" onclick="bulkMarkVisiblePass()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition">
+              <button id="btnBulkPassFiltered" onclick="bulkMarkVisiblePass()" data-i18n="bulkPassBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition">
                 ✓ Mark Filtered as Verified (Admin)
               </button>
             </div>
@@ -324,13 +324,13 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th class="py-3 px-4">Asset ID</th>
-                  <th class="py-3 px-4">Equipment / Furniture Item</th>
-                  <th class="py-3 px-4 hidden md:table-cell">Floor / System</th>
-                  <th class="py-3 px-4 text-right">Contract Qty</th>
-                  <th class="py-3 px-4 text-right">Verified Qty</th>
-                  <th class="py-3 px-4 text-center">Status</th>
-                  <th class="py-3 px-4 text-right">Action</th>
+                  <th class="py-3 px-4" data-i18n="thAssetId">Asset ID</th>
+                  <th class="py-3 px-4" data-i18n="thEquipment">Equipment / Furniture Item</th>
+                  <th class="py-3 px-4 hidden md:table-cell" data-i18n="thFloorSystem">Floor / System</th>
+                  <th class="py-3 px-4 text-right" data-i18n="thContractQty">Contract Qty</th>
+                  <th class="py-3 px-4 text-right" data-i18n="thVerifiedQty">Verified Qty</th>
+                  <th class="py-3 px-4 text-center" data-i18n="thStatus">Status</th>
+                  <th class="py-3 px-4 text-right" data-i18n="thAction">Action</th>
                 </tr>
               </thead>
               <tbody id="assetTableBody" class="divide-y divide-slate-100 text-sm">
@@ -347,10 +347,10 @@
       <section id="view-snags" class="hidden space-y-4">
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-amber-900">Contractor Rectification & Snag Queue (Diamond 168)</h2>
-            <p class="text-xs text-amber-800 mt-0.5">All items flagged with <strong>Minor Snag</strong> or <strong>Missing / Mismatch</strong> during field verification appear here until rectified and re-verified.</p>
+            <h2 class="text-base font-bold text-amber-900" data-i18n="snagTitle">Contractor Rectification & Snag Queue (Diamond 168)</h2>
+            <p class="text-xs text-amber-800 mt-0.5" data-i18n="snagDesc">All items flagged with Minor Snag or Missing / Mismatch during field verification appear here until rectified and re-verified.</p>
           </div>
-          <button onclick="prepareAndPrintReport()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm shrink-0">
+          <button onclick="prepareAndPrintReport()" data-i18n="printSnagBtn" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm shrink-0">
             Print Snag Report
           </button>
         </div>
@@ -366,10 +366,10 @@
       <section id="view-logs" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-bidc-navy">Immutable Field Audit History</h2>
-            <p class="text-xs text-slate-500">Chronological log of every multi-user inspection entry, quantity verification, and status change.</p>
+            <h2 class="text-base font-bold text-bidc-navy" data-i18n="logsTitle">Immutable Field Audit History</h2>
+            <p class="text-xs text-slate-500" data-i18n="logsDesc">Chronological log of every multi-user inspection entry, quantity verification, and status change.</p>
           </div>
-          <button onclick="exportLogsCSV()" class="px-3.5 py-2 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-semibold rounded-xl shadow-sm">
+          <button onclick="exportLogsCSV()" data-i18n="downloadCsvBtn" class="px-3.5 py-2 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-semibold rounded-xl shadow-sm">
             Download CSV Log
           </button>
         </div>
@@ -379,13 +379,13 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th class="py-3 px-4">Timestamp</th>
-                  <th class="py-3 px-4">Asset ID</th>
-                  <th class="py-3 px-4">Item Name</th>
-                  <th class="py-3 px-4">Auditor</th>
-                  <th class="py-3 px-4">Result</th>
-                  <th class="py-3 px-4 text-right">Verified Qty</th>
-                  <th class="py-3 px-4">Notes & Photo</th>
+                  <th class="py-3 px-4" data-i18n="thTimestamp">Timestamp</th>
+                  <th class="py-3 px-4" data-i18n="thAssetId">Asset ID</th>
+                  <th class="py-3 px-4" data-i18n="thItemName">Item Name</th>
+                  <th class="py-3 px-4" data-i18n="thAuditor">Auditor</th>
+                  <th class="py-3 px-4" data-i18n="thResult">Result</th>
+                  <th class="py-3 px-4 text-right" data-i18n="thVerifiedQty">Verified Qty</th>
+                  <th class="py-3 px-4" data-i18n="thNotesPhoto">Notes & Photo</th>
                 </tr>
               </thead>
               <tbody id="auditLogsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -404,42 +404,42 @@
           <!-- Connection & Sync Card -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-base font-bold text-bidc-navy">Multi-User Cloud Sync (Google Sheets + Drive)</h2>
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">LockService Concurrency</span>
+              <h2 class="text-base font-bold text-bidc-navy" data-i18n="syncTitle">Multi-User Cloud Sync (Google Sheets + Drive)</h2>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200" data-i18n="syncBadgeLock">LockService Concurrency</span>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Connect this dashboard to your Google Apps Script Web App URL so multiple auditors on phones and laptops can submit inspections simultaneously without overwriting each other's rows. Photos automatically save into your Google Drive folder <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">BIDC_SiemReap_Audit_Photos</code>.
+            <p class="text-xs text-slate-600 leading-relaxed" data-i18n="syncDesc">
+              Connect this dashboard to your Google Apps Script Web App URL so multiple auditors on phones and laptops can submit inspections simultaneously without overwriting each other's rows. Photos automatically save into your Google Drive folder BIDC_SiemReap_Audit_Photos.
             </p>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Google Apps Script Web App URL</label>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1" data-i18n="syncUrlLabel">Google Apps Script Web App URL</label>
               <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-bidc-navy outline-none" />
             </div>
 
             <div class="flex flex-wrap gap-2">
-              <button id="btnSaveGasUrl" onclick="saveGasUrl()" class="px-4 py-2 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-semibold rounded-xl shadow-sm transition">
+              <button id="btnSaveGasUrl" onclick="saveGasUrl()" data-i18n="saveEndpointBtn" class="px-4 py-2 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-semibold rounded-xl shadow-sm transition">
                 Save Endpoint URL
               </button>
-              <button onclick="resetGasUrlToDefault()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+              <button onclick="resetGasUrlToDefault()" data-i18n="restoreUrlBtn" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
                 Restore Embedded URL
               </button>
               <button onclick="pullFromGoogleSheets(true)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                <span>↓ Pull Latest Sheet Data</span>
+                <span data-i18n="pullBtn">↓ Pull Latest Sheet Data</span>
               </button>
               <button onclick="pushAllToGoogleSheets()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                <span>↑ Push Master Seed to Sheet</span>
+                <span data-i18n="pushBtn">↑ Push Master Seed to Sheet</span>
               </button>
             </div>
-            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Please wait: the first sync can take 15–20 seconds while Google wakes the script. Wait for the confirmation message before clicking again — the status badge above shows the result.</p>
+            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2" data-i18n="syncHint">Please wait: the first sync can take 15–20 seconds while Google wakes the script. Wait for the confirmation message before clicking again — the status badge above shows the result.</p>
 
             <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1.5">
-              <div class="font-bold text-slate-700">Quick Setup Guide (3 Minutes):</div>
+              <div class="font-bold text-slate-700" data-i18n="setupGuideTitle">Quick Setup Guide (3 Minutes):</div>
               <ol class="list-decimal list-inside text-slate-600 space-y-1">
-                <li>Create a new Google Sheet named <strong>BIDC_SiemReap_Audit_DB</strong>.</li>
-                <li>Open <strong>Extensions → Apps Script</strong>, paste the <code class="text-bidc-navy font-semibold">Code.gs</code> script on the right, and click Save.</li>
-                <li>Click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
-                <li>Copy the Web App URL, paste it above, and click <strong>Push Master Seed to Sheet</strong>.</li>
+                <li data-i18n="setupStep1">Create a new Google Sheet named BIDC_SiemReap_Audit_DB.</li>
+                <li data-i18n="setupStep2">Open Extensions → Apps Script, paste the Code.gs script on the right, and click Save.</li>
+                <li data-i18n="setupStep3">Click Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).</li>
+                <li data-i18n="setupStep4">Copy the Web App URL, paste it above, and click Push Master Seed to Sheet.</li>
               </ol>
             </div>
           </div>
@@ -448,10 +448,10 @@
           <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
             <div class="flex items-center justify-between mb-3">
               <div>
-                <h3 class="text-sm font-bold text-white">Google Apps Script Backend (Code.gs)</h3>
-                <p class="text-[11px] text-slate-400">Includes LockService anti-collision & Google Drive photo upload</p>
+                <h3 class="text-sm font-bold text-white" data-i18n="scriptCardTitle">Google Apps Script Backend (Code.gs)</h3>
+                <p class="text-[11px] text-slate-400" data-i18n="scriptCardDesc">Includes LockService anti-collision & Google Drive photo upload</p>
               </div>
-              <button onclick="copyAppsScriptCode()" class="px-3 py-1.5 bg-bidc-gold hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-lg transition">
+              <button onclick="copyAppsScriptCode()" data-i18n="copyCodeBtn" class="px-3 py-1.5 bg-bidc-gold hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-lg transition">
                 Copy Code.gs
               </button>
             </div>
@@ -467,29 +467,29 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <!-- Add New User Form -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-            <h2 class="text-base font-bold text-bidc-navy">Add / Update Audit Team Member</h2>
+            <h2 class="text-base font-bold text-bidc-navy" data-i18n="usersFormTitle">Add / Update Audit Team Member</h2>
             <form onsubmit="handleAddUser(event)" class="space-y-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username</label>
-                <input id="newUsername" type="text" required placeholder="e.g., auditor.mep" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1" data-i18n="usernameLabel">Username</label>
+                <input id="newUsername" type="text" required data-i18n-placeholder="phUsernameExample" placeholder="e.g., auditor.mep" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name / Title</label>
-                <input id="newFullName" type="text" required placeholder="e.g., Sokha (MEP Engineer)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1" data-i18n="userFullNameLabel">Full Name / Title</label>
+                <input id="newFullName" type="text" required data-i18n-placeholder="phFullNameExample" placeholder="e.g., Sokha (MEP Engineer)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
-                <input id="newPassword" type="text" required placeholder="Set access password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1" data-i18n="passwordLabel">Password</label>
+                <input id="newPassword" type="text" required data-i18n-placeholder="phPasswordExample" placeholder="Set access password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Role & Permission Level</label>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1" data-i18n="userRoleLabel">Role & Permission Level</label>
                 <select id="newUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-bidc-navy">
-                  <option value="Auditor">Auditor (Inspect, Update Qty, Upload Photos)</option>
-                  <option value="Admin">Admin (Full Control + User & Cloud Config)</option>
-                  <option value="Viewer">Viewer (Read-Only Dashboard & PDF Export)</option>
+                  <option value="Auditor" data-i18n="roleAuditorOpt">Auditor (Inspect, Update Qty, Upload Photos)</option>
+                  <option value="Admin" data-i18n="roleAdminOpt">Admin (Full Control + User & Cloud Config)</option>
+                  <option value="Viewer" data-i18n="roleViewerOpt">Viewer (Read-Only Dashboard & PDF Export)</option>
                 </select>
               </div>
-              <button type="submit" class="w-full py-2.5 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-bold rounded-xl shadow transition">
+              <button type="submit" data-i18n="saveUserBtn" class="w-full py-2.5 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-bold rounded-xl shadow transition">
                 Save User Account
               </button>
             </form>
@@ -498,8 +498,8 @@
           <!-- Registered Users Table -->
           <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 class="text-sm font-bold text-bidc-navy">Active System Users</h3>
-              <button onclick="resetAllAuditData()" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-semibold">
+              <h3 class="text-sm font-bold text-bidc-navy" data-i18n="usersTableTitle">Active System Users</h3>
+              <button onclick="resetAllAuditData()" data-i18n="resetAuditBtn" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-semibold">
                 Reset All Audit Progress
               </button>
             </div>
@@ -507,10 +507,10 @@
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
-                    <th class="py-3 px-4">Username</th>
-                    <th class="py-3 px-4">Full Name</th>
-                    <th class="py-3 px-4">Role</th>
-                    <th class="py-3 px-4 text-right">Action</th>
+                    <th class="py-3 px-4" data-i18n="usernameLabel">Username</th>
+                    <th class="py-3 px-4" data-i18n="thFullName">Full Name</th>
+                    <th class="py-3 px-4" data-i18n="thRole">Role</th>
+                    <th class="py-3 px-4 text-right" data-i18n="thAction">Action</th>
                   </tr>
                 </thead>
                 <tbody id="usersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -540,38 +540,38 @@
           <!-- Specs & Contract Info Summary -->
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs space-y-1">
             <div class="flex justify-between">
-              <span class="text-slate-500">System / Zone:</span>
+              <span class="text-slate-500" data-i18n="modalSystemZoneLabel">System / Zone:</span>
               <span id="modalSystemZone" class="font-semibold text-slate-800">Power Supply • Ground Floor</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-500">Specifications:</span>
+              <span class="text-slate-500" data-i18n="modalSpecsLabel">Specifications:</span>
               <span id="modalSpecs" class="font-medium text-slate-700 text-right max-w-xs">Powder coated electrical cabinet, MCCB</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-500">Contract Handover Qty:</span>
+              <span class="text-slate-500" data-i18n="modalContractQtyLabel">Contract Handover Qty:</span>
               <span id="modalContractQty" class="font-bold text-bidc-navy">1.00 Set</span>
             </div>
           </div>
 
           <!-- Inspection Status Selection -->
           <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Inspection Result</label>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-2" data-i18n="modalResultLabel">Inspection Result</label>
             <div class="grid grid-cols-3 gap-2">
               <label class="cursor-pointer">
                 <input type="radio" name="auditResult" value="Pass" class="peer sr-only" checked />
-                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 font-bold text-xs transition">
+                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 font-bold text-xs transition" data-i18n="modalPassOpt">
                   ✓ Pass / Verified
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="auditResult" value="Minor Snag" class="peer sr-only" />
-                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 font-bold text-xs transition">
+                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 font-bold text-xs transition" data-i18n="modalSnagOpt">
                   ⚠ Minor Snag
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="auditResult" value="Missing" class="peer sr-only" />
-                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-50 peer-checked:text-red-800 font-bold text-xs transition">
+                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-50 peer-checked:text-red-800 font-bold text-xs transition" data-i18n="modalMissingOpt">
                   ✕ Missing / Short
                 </div>
               </label>
@@ -581,12 +581,12 @@
           <!-- Verified Quantity & Auditor Name -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Actual Verified Qty</label>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1" data-i18n="modalQtyLabel">Actual Verified Qty</label>
               <input id="modalVerifiedQty" type="number" step="0.01" min="0" required
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-bidc-navy outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Inspector / Auditor</label>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1" data-i18n="modalAuditorLabel">Inspector / Auditor</label>
               <input id="modalAuditorName" type="text" required
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:ring-2 focus:ring-bidc-navy outline-none" />
             </div>
@@ -594,18 +594,18 @@
 
           <!-- Condition Notes -->
           <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Condition / Defect Notes</label>
-            <textarea id="modalNotes" rows="2" placeholder="Enter serial number, condition remarks, or snag description..."
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1" data-i18n="modalNotesLabel">Condition / Defect Notes</label>
+            <textarea id="modalNotes" rows="2" data-i18n-placeholder="phNotes" placeholder="Enter serial number, condition remarks, or snag description..."
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-bidc-navy outline-none"></textarea>
           </div>
 
           <!-- Photo Evidence Capture / Upload -->
           <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Photo Proof (Camera or Gallery)</label>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1" data-i18n="modalPhotoLabel">Photo Proof (Camera or Gallery)</label>
             <div class="flex items-center gap-3">
               <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-bidc-navy bg-slate-50 text-xs font-semibold text-slate-700 transition">
                 <svg class="w-4 h-4 text-bidc-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                <span>Capture / Upload Photo</span>
+                <span data-i18n="modalPhotoBtn">Capture / Upload Photo</span>
                 <input id="modalPhotoInput" type="file" accept="image/*" capture="environment" onchange="handlePhotoSelected(event)" class="hidden" />
               </label>
               <div id="modalPhotoPreviewBox" class="hidden relative w-14 h-14 rounded-xl overflow-hidden border border-slate-300 shrink-0">
@@ -617,10 +617,10 @@
 
           <!-- Submit Buttons -->
           <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-            <button type="button" onclick="closeAuditModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            <button type="button" onclick="closeAuditModal()" data-i18n="modalCancelBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">
               Cancel
             </button>
-            <button id="btnSubmitAudit" type="submit" class="px-5 py-2.5 rounded-xl bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-bold shadow transition">
+            <button id="btnSubmitAudit" type="submit" data-i18n="modalSaveBtn" class="px-5 py-2.5 rounded-xl bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-bold shadow transition">
               Save & Sync Audit Record
             </button>
           </div>
@@ -635,46 +635,46 @@
       <div class="border-b-2 border-slate-900 pb-4 mb-4 flex justify-between items-start">
         <div>
           <div class="text-xs font-bold uppercase tracking-wider text-slate-600">BIDC BANK PLC — SIEM REAP BRANCH</div>
-          <h1 class="text-xl font-extrabold text-slate-900 mt-1">EQUIPMENT & HANDOVER AUDIT REPORT</h1>
-          <p class="text-xs text-slate-600 mt-0.5">Contract No. BIDC/271025/HDKT • Handover Baseline: 27 November 2026</p>
+          <h1 class="text-xl font-extrabold text-slate-900 mt-1" data-i18n="printTitle">EQUIPMENT & HANDOVER AUDIT REPORT</h1>
+          <p class="text-xs text-slate-600 mt-0.5" data-i18n="printContractLine">Contract No. BIDC/271025/HDKT • Handover Baseline: 27 November 2026</p>
         </div>
         <div class="text-right text-xs">
-          <div><strong>Report Date:</strong> <span id="printReportDate"></span></div>
-          <div><strong>Generated By:</strong> <span id="printGeneratedBy"></span></div>
+          <div><strong data-i18n="printReportDateLabel">Report Date:</strong> <span id="printReportDate"></span></div>
+          <div><strong data-i18n="printGeneratedByLabel">Generated By:</strong> <span id="printGeneratedBy"></span></div>
         </div>
       </div>
 
       <!-- Summary Stats Box -->
       <div class="grid grid-cols-4 gap-3 mb-5 text-center">
         <div class="border border-slate-300 p-2 rounded">
-          <div class="text-[10px] uppercase text-slate-500 font-bold">Total Items</div>
+          <div class="text-[10px] uppercase text-slate-500 font-bold" data-i18n="printTotalLabel">Total Items</div>
           <div id="printTotal" class="text-base font-extrabold">252</div>
         </div>
         <div class="border border-slate-300 p-2 rounded">
-          <div class="text-[10px] uppercase text-emerald-700 font-bold">Verified / Pass</div>
+          <div class="text-[10px] uppercase text-emerald-700 font-bold" data-i18n="statusPass">Verified / Pass</div>
           <div id="printPassed" class="text-base font-extrabold text-emerald-700">0</div>
         </div>
         <div class="border border-slate-300 p-2 rounded">
-          <div class="text-[10px] uppercase text-amber-700 font-bold">Minor Snags</div>
+          <div class="text-[10px] uppercase text-amber-700 font-bold" data-i18n="kpiSnags">Minor Snags</div>
           <div id="printSnags" class="text-base font-extrabold text-amber-700">0</div>
         </div>
         <div class="border border-slate-300 p-2 rounded">
-          <div class="text-[10px] uppercase text-red-700 font-bold">Missing / Short</div>
+          <div class="text-[10px] uppercase text-red-700 font-bold" data-i18n="printMissingLabel">Missing / Short</div>
           <div id="printMissing" class="text-base font-extrabold text-red-700">0</div>
         </div>
       </div>
 
-      <h2 class="text-sm font-bold uppercase text-slate-800 mb-2">Complete Equipment Verification Schedule</h2>
+      <h2 class="text-sm font-bold uppercase text-slate-800 mb-2" data-i18n="printScheduleTitle">Complete Equipment Verification Schedule</h2>
       <table>
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Equipment / Item Description</th>
-            <th>Zone</th>
-            <th>Contract</th>
-            <th>Verified</th>
-            <th>Status</th>
-            <th>Auditor / Remarks</th>
+            <th data-i18n="printThId">ID</th>
+            <th data-i18n="printThDesc">Equipment / Item Description</th>
+            <th data-i18n="printThZone">Zone</th>
+            <th data-i18n="printThContract">Contract</th>
+            <th data-i18n="printThVerified">Verified</th>
+            <th data-i18n="thStatus">Status</th>
+            <th data-i18n="printThAuditorRemarks">Auditor / Remarks</th>
           </tr>
         </thead>
         <tbody id="printReportTableBody"></tbody>
@@ -683,19 +683,19 @@
       <!-- Tri-Party Signature Block -->
       <div class="grid grid-cols-3 gap-6 mt-10 pt-6 text-center text-xs print-break-inside">
         <div>
-          <div class="font-bold uppercase">FOR AND ON BEHALF OF</div>
+          <div class="font-bold uppercase" data-i18n="printSignatureFor">FOR AND ON BEHALF OF</div>
           <div class="font-extrabold mt-0.5">BIDC BANK PLC (PARTY A)</div>
           <div class="h-16"></div>
           <div class="border-t border-slate-400 pt-1 font-semibold">Chhuon Leng / Nguyen Manh Cuong / Tauch Chansandab</div>
         </div>
         <div>
-          <div class="font-bold uppercase">FOR AND ON BEHALF OF</div>
+          <div class="font-bold uppercase" data-i18n="printSignatureFor">FOR AND ON BEHALF OF</div>
           <div class="font-extrabold mt-0.5">DIAMOND 168 CO., LTD (PARTY B)</div>
           <div class="h-16"></div>
           <div class="border-t border-slate-400 pt-1 font-semibold">Ly Ya / Hong Ty</div>
         </div>
         <div>
-          <div class="font-bold uppercase">FOR AND ON BEHALF OF</div>
+          <div class="font-bold uppercase" data-i18n="printSignatureFor">FOR AND ON BEHALF OF</div>
           <div class="font-extrabold mt-0.5">SLABCHECK CONSULTANT (PARTY C)</div>
           <div class="h-16"></div>
           <div class="border-t border-slate-400 pt-1 font-semibold">Lai Zanet</div>
@@ -1010,6 +1010,8 @@
     ];
 
     let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'en';
+    let currentBadgeKey = 'badgeConnected';
+    let currentBadgeState = 'online';
     let currentUser = null;
     let assets = [];
     let auditLogs = [];
@@ -1065,7 +1067,7 @@
         localStorage.setItem(STORAGE_KEYS.GAS_URL, DEFAULT_APPS_SCRIPT_URL);
       }
       document.getElementById('gasUrlInput').value = activeGasUrl;
-      updateSyncStatusBadge('Connected to Google Cloud', 'online');
+      updateSyncStatusBadge('badgeConnected', 'online');
 
       // Populate Apps Script code block
       document.getElementById('appsScriptCodeBlock').textContent = getAppsScriptTemplate();
@@ -1112,7 +1114,7 @@
               <span class="font-bold text-slate-800">${u.username}</span>
               <span class="text-slate-400 ml-1.5 hidden sm:inline">• ${u.fullName}</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeColor}">${u.role}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeColor}">${roleLabel(u.role)}</span>
           </div>
         `;
       }).join('');
@@ -1126,7 +1128,7 @@
 
       const errEl = document.getElementById('loginError');
       if (!found) {
-        errEl.textContent = 'Invalid username or password. (Default password for demo accounts: password123)';
+        errEl.textContent = t('loginErrorMsg');
         errEl.classList.remove('hidden');
         return;
       }
@@ -1135,7 +1137,7 @@
       currentUser = found;
       sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
       enterWorkspace();
-      showToast(`Welcome, ${currentUser.fullName} (${currentUser.role})`, 'success');
+      showToast(t('toastWelcome', { name: currentUser.fullName, role: roleLabel(currentUser.role) }), 'success');
       pullFromGoogleSheets(false);
     }
 
@@ -1152,7 +1154,7 @@
       document.getElementById('appShell').classList.remove('hidden');
 
       document.getElementById('currentUserName').textContent = currentUser.fullName;
-      document.getElementById('currentUserRole').textContent = currentUser.role;
+      document.getElementById('currentUserRole').textContent = roleLabel(currentUser.role);
 
       // Role permissions enforcement
       const isAdmin = currentUser.role === 'Admin';
@@ -1180,81 +1182,586 @@
     // Translations for the language switcher (EN / KH / VI).
     // setLanguage() reads from this dictionary; it was missing, so clicking
     // a language button threw a ReferenceError and nothing translated.
-    const I18N = {
+        const I18N = {
       en: {
-        appTitle: 'Siem Reap Branch — Audit & Handover',
-        contractSubtitle: 'Contract: BIDC/271025/HDKT • Handover: 27 Nov 2026',
-        usernameLabel: 'Username',
-        passwordLabel: 'Password',
-        signInBtn: 'Sign In to Audit Workspace',
-        registeredAccountsTitle: 'Registered Branch Accounts',
-        headerTitle: 'BIDC Siem Reap — Equipment Audit',
-        exportPdfBtn: 'Export Audit PDF',
-        tabInventory: 'Asset Audit List',
-        tabSnags: 'Snag & Discrepancy Queue',
-        tabLogs: 'Audit Trail Logs',
-        tabSync: 'Cloud Sync & Apps Script',
-        tabUsers: 'User Management',
-        kpiTotal: 'Total Handover Items',
-        kpiPassed: 'Verified / Passed',
-        kpiSnags: 'Minor Snags',
-        kpiMissing: 'Missing / Mismatch',
-        kpiProgress: 'Audit Progress',
-        filterAllFloors: 'All Floors / Zones',
-        filterAllSystems: 'All Systems & Categories',
-        filterAllStatuses: 'All Audit Statuses'
+        "appTitle": "Siem Reap Branch — Audit & Handover",
+        "contractSubtitle": "Contract: BIDC/271025/HDKT • Handover: 27 Nov 2026",
+        "usernameLabel": "Username",
+        "passwordLabel": "Password",
+        "signInBtn": "Sign In to Audit Workspace",
+        "registeredAccountsTitle": "Registered Branch Accounts",
+        "headerTitle": "BIDC Siem Reap — Equipment Audit",
+        "exportPdfBtn": "Export Audit PDF",
+        "tabInventory": "Asset Audit List",
+        "tabSnags": "Snag & Discrepancy Queue",
+        "tabLogs": "Audit Trail Logs",
+        "tabSync": "Cloud Sync & Apps Script",
+        "tabUsers": "User Management",
+        "kpiTotal": "Total Handover Items",
+        "kpiPassed": "Verified / Passed",
+        "kpiSnags": "Minor Snags",
+        "kpiMissing": "Missing / Mismatch",
+        "kpiProgress": "Audit Progress",
+        "filterAllFloors": "All Floors / Zones",
+        "filterAllSystems": "All Systems & Categories",
+        "filterAllStatuses": "All Audit Statuses",
+        "pageTitle": "BIDC Bank Siem Reap — Equipment Audit & Handover Management System",
+        "phLoginUsername": "Enter registered username",
+        "syncNowBtn": "↻ Sync Now",
+        "syncNowTitle": "Pull latest updates from Google Sheets",
+        "headerContract": "Contract:",
+        "headerContractor": "Contractor:",
+        "headerConsultant": "Consultant:",
+        "logoutTitle": "Sign Out",
+        "kpiTotalSub": "MEP + Furniture",
+        "kpiSnagBadge": "Action Req",
+        "kpiMissingBadge": "Critical",
+        "kpiAudited": "{audited} / {total} audited",
+        "phSearch": "Search ID, equipment, specs (e.g., 18000 BTU, CCTV, Teller)...",
+        "floorGround": "Ground Floor",
+        "floorMezzanine": "Mezzanine Floor",
+        "floor1st": "1st Floor",
+        "floor2nd": "2nd Floor / Canteen",
+        "floorExterior": "Exterior / Roof / Building-Wide",
+        "sysPower": "A.I — Power Supply",
+        "sysWater": "A.II — Water & Sanitary",
+        "sysAC": "A.III — Air Conditioning",
+        "sysFire": "A.IV — Fire Alarm",
+        "sysELV": "A.V — ELV / CCTV / Network",
+        "sysGenerator": "A.VI-VII — Generator & EDC",
+        "sysLogo": "B.I — Logo & Signage",
+        "sysGroundFurn": "B.II — Ground Floor Furniture",
+        "sysMezzFurn": "B.III — Mezzanine Furniture",
+        "sys1stFurn": "B.IV — 1st Floor Furniture",
+        "sys2ndFurn": "B.V — 2nd Floor / Canteen",
+        "statusPending": "Pending Audit",
+        "statusPass": "Verified / Pass",
+        "statusSnag": "Minor Snag",
+        "statusMissing": "Missing / Mismatch",
+        "filterShowing": "Showing",
+        "filterItems": "items",
+        "clearFiltersBtn": "Clear Filters",
+        "bulkPassBtn": "✓ Mark Filtered as Verified (Admin)",
+        "thAssetId": "Asset ID",
+        "thEquipment": "Equipment / Furniture Item",
+        "thFloorSystem": "Floor / System",
+        "thContractQty": "Contract Qty",
+        "thVerifiedQty": "Verified Qty",
+        "thStatus": "Status",
+        "thAction": "Action",
+        "snagTitle": "Contractor Rectification & Snag Queue (Diamond 168)",
+        "snagDesc": "All items flagged with Minor Snag or Missing / Mismatch during field verification appear here until rectified and re-verified.",
+        "printSnagBtn": "Print Snag Report",
+        "logsTitle": "Immutable Field Audit History",
+        "logsDesc": "Chronological log of every multi-user inspection entry, quantity verification, and status change.",
+        "downloadCsvBtn": "Download CSV Log",
+        "thTimestamp": "Timestamp",
+        "thItemName": "Item Name",
+        "thAuditor": "Auditor",
+        "thResult": "Result",
+        "thNotesPhoto": "Notes & Photo",
+        "syncTitle": "Multi-User Cloud Sync (Google Sheets + Drive)",
+        "syncBadgeLock": "LockService Concurrency",
+        "syncDesc": "Connect this dashboard to your Google Apps Script Web App URL so multiple auditors on phones and laptops can submit inspections simultaneously without overwriting each other's rows. Photos automatically save into your Google Drive folder BIDC_SiemReap_Audit_Photos.",
+        "syncUrlLabel": "Google Apps Script Web App URL",
+        "saveEndpointBtn": "Save Endpoint URL",
+        "restoreUrlBtn": "Restore Embedded URL",
+        "pullBtn": "↓ Pull Latest Sheet Data",
+        "pushBtn": "↑ Push Master Seed to Sheet",
+        "syncHint": "Please wait: the first sync can take 15–20 seconds while Google wakes the script. Wait for the confirmation message before clicking again — the status badge above shows the result.",
+        "setupGuideTitle": "Quick Setup Guide (3 Minutes):",
+        "setupStep1": "Create a new Google Sheet named BIDC_SiemReap_Audit_DB.",
+        "setupStep2": "Open Extensions → Apps Script, paste the Code.gs script on the right, and click Save.",
+        "setupStep3": "Click Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).",
+        "setupStep4": "Copy the Web App URL, paste it above, and click Push Master Seed to Sheet.",
+        "scriptCardTitle": "Google Apps Script Backend (Code.gs)",
+        "scriptCardDesc": "Includes LockService anti-collision & Google Drive photo upload",
+        "copyCodeBtn": "Copy Code.gs",
+        "usersFormTitle": "Add / Update Audit Team Member",
+        "userFullNameLabel": "Full Name / Title",
+        "userRoleLabel": "Role & Permission Level",
+        "phUsernameExample": "e.g., auditor.mep",
+        "phFullNameExample": "e.g., Sokha (MEP Engineer)",
+        "phPasswordExample": "Set access password",
+        "roleAuditorOpt": "Auditor (Inspect, Update Qty, Upload Photos)",
+        "roleAdminOpt": "Admin (Full Control + User & Cloud Config)",
+        "roleViewerOpt": "Viewer (Read-Only Dashboard & PDF Export)",
+        "saveUserBtn": "Save User Account",
+        "usersTableTitle": "Active System Users",
+        "resetAuditBtn": "Reset All Audit Progress",
+        "thFullName": "Full Name",
+        "thRole": "Role",
+        "modalSystemZoneLabel": "System / Zone:",
+        "modalSpecsLabel": "Specifications:",
+        "modalContractQtyLabel": "Contract Handover Qty:",
+        "modalResultLabel": "Inspection Result",
+        "modalPassOpt": "✓ Pass / Verified",
+        "modalSnagOpt": "⚠ Minor Snag",
+        "modalMissingOpt": "✕ Missing / Short",
+        "modalQtyLabel": "Actual Verified Qty",
+        "modalAuditorLabel": "Inspector / Auditor",
+        "modalNotesLabel": "Condition / Defect Notes",
+        "phNotes": "Enter serial number, condition remarks, or snag description...",
+        "modalPhotoLabel": "Photo Proof (Camera or Gallery)",
+        "modalPhotoBtn": "Capture / Upload Photo",
+        "modalCancelBtn": "Cancel",
+        "modalSaveBtn": "Save & Sync Audit Record",
+        "printTitle": "EQUIPMENT & HANDOVER AUDIT REPORT",
+        "printContractLine": "Contract No. BIDC/271025/HDKT • Handover Baseline: 27 November 2026",
+        "printReportDateLabel": "Report Date:",
+        "printGeneratedByLabel": "Generated By:",
+        "printTotalLabel": "Total Items",
+        "printMissingLabel": "Missing / Short",
+        "printScheduleTitle": "Complete Equipment Verification Schedule",
+        "printThId": "ID",
+        "printThDesc": "Equipment / Item Description",
+        "printThZone": "Zone",
+        "printThContract": "Contract",
+        "printThVerified": "Verified",
+        "printThAuditorRemarks": "Auditor / Remarks",
+        "printSignatureFor": "FOR AND ON BEHALF OF",
+        "badgePass": "Pass",
+        "badgeSnag": "Snag",
+        "badgeMissing": "Missing",
+        "badgePending": "Pending",
+        "roleAdmin": "Admin",
+        "roleAuditor": "Auditor",
+        "roleViewer": "Viewer",
+        "emptyNoMatch": "No matching equipment items found. Try clearing filters.",
+        "notePrefix": "Note:",
+        "byAuditor": "by {name}",
+        "btnInspect": "Inspect",
+        "btnUpdate": "Update",
+        "viewOnly": "View Only",
+        "emptyNoSnagsTitle": "Zero Active Snags or Discrepancies",
+        "emptyNoSnagsDesc": "All audited equipment currently meets BIDC Bank contract specifications.",
+        "snagContractVs": "Contract vs Verified:",
+        "snagRemarks": "Auditor Remarks:",
+        "snagNoRemarks": "No remarks entered",
+        "snagLoggedBy": "Logged by {auditor} on {date}",
+        "snagOpenPhoto": "↗ Open Full Photo in Google Drive",
+        "snagReinspectBtn": "Re-Inspect / Mark Rectified",
+        "emptyNoLogs": "No audit submissions logged yet. Click \"Inspect\" on any item to record a check.",
+        "logDrivePhoto": "📷 Drive Photo",
+        "logPhoto": "📷 Photo",
+        "loginErrorMsg": "Invalid username or password. (Default password for demo accounts: password123)",
+        "toastWelcome": "Welcome, {name} ({role})",
+        "toastSaved": "Saved {id} ({result}) & syncing to Google Cloud...",
+        "toastBulkPass": "Marked {count} pending items as Verified",
+        "toastUserSaved": "User {username} ({role}) saved",
+        "toastPrimaryAdmin": "Primary Admin accounts cannot be deleted.",
+        "toastUserRemoved": "User removed",
+        "toastResetAll": "All audit statuses reset to Pending baseline",
+        "toastEndpointSaved": "Google Apps Script endpoint saved",
+        "toastUrlRestored": "Restored embedded BIDC Google Apps Script URL",
+        "toastNeedUrl": "Please enter your deployed Google Apps Script Web App URL first.",
+        "toastPushed": "All 252 items & users pushed to Google Sheets!",
+        "toastSyncError": "Sync error: {msg}",
+        "toastPulled": "Synced latest updates from Google Sheets",
+        "toastSheetEmpty": "Google Sheet is empty — click \"Push Master Seed to Sheet\" to initialize.",
+        "toastOfflinePull": "Could not reach Apps Script URL. Working from local cache.",
+        "toastCodeCopied": "Code.gs copied to clipboard!",
+        "badgeConnected": "Connected to Google Cloud",
+        "badgeSyncingSheets": "Syncing to Sheets...",
+        "badgeOfflineCached": "Offline (Cached Locally)",
+        "badgeSynced": "Synced with Google Cloud",
+        "badgePushing": "Pushing Master Seed...",
+        "badgeSyncingUsers": "Syncing Users...",
+        "badgeSyncError": "Sync Error",
+        "badgePulling": "Pulling Cloud Data...",
+        "badgeReadyToSeed": "Connected (Ready to Seed)",
+        "badgeOfflineCache": "Offline / Local Cache",
+        "primaryAdmin": "Primary Admin",
+        "removeUserBtn": "Remove"
       },
       kh: {
-        appTitle: 'សាខាសៀមរាប — សវនកម្ម និងការប្រគល់-ទទួល',
-        contractSubtitle: 'កិច្ចសន្យា៖ BIDC/271025/HDKT • ប្រគល់-ទទួល៖ 27 វិច្ឆិកា 2026',
-        usernameLabel: 'ឈ្មោះអ្នកប្រើ',
-        passwordLabel: 'ពាក្យសម្ងាត់',
-        signInBtn: 'ចូលទៅកាន់ផ្ទាំងសវនកម្ម',
-        registeredAccountsTitle: 'គណនីសាខាដែលបានចុះឈ្មោះ',
-        headerTitle: 'BIDC សៀមរាប — សវនកម្មឧបករណ៍',
-        exportPdfBtn: 'នាំចេញ PDF សវនកម្ម',
-        tabInventory: 'បញ្ជីសវនកម្មទ្រព្យសម្បត្តិ',
-        tabSnags: 'បញ្ជីបញ្ហា និងភាពមិនប្រក្រតី',
-        tabLogs: 'កំណត់ហេតុសវនកម្ម',
-        tabSync: 'សមកាលកម្ម Cloud និង Apps Script',
-        tabUsers: 'គ្រប់គ្រងអ្នកប្រើប្រាស់',
-        kpiTotal: 'ទំនិញប្រគល់-ទទួលសរុប',
-        kpiPassed: 'បានផ្ទៀងផ្ទាត់ / ឆ្លង',
-        kpiSnags: 'បញ្ហាតិចតួច',
-        kpiMissing: 'បាត់ / មិនត្រូវគ្នា',
-        kpiProgress: 'វឌ្ឍនភាពសវនកម្ម',
-        filterAllFloors: 'គ្រប់ជាន់ / តំបន់',
-        filterAllSystems: 'គ្រប់ប្រព័ន្ធ និងប្រភេទ',
-        filterAllStatuses: 'គ្រប់ស្ថានភាពសវនកម្ម'
+        "appTitle": "សាខាសៀមរាប — សវនកម្ម និងការប្រគល់-ទទួល",
+        "contractSubtitle": "កិច្ចសន្យា៖ BIDC/271025/HDKT • ប្រគល់-ទទួល៖ 27 វិច្ឆិកា 2026",
+        "usernameLabel": "ឈ្មោះអ្នកប្រើ",
+        "passwordLabel": "ពាក្យសម្ងាត់",
+        "signInBtn": "ចូលទៅកាន់ផ្ទាំងសវនកម្ម",
+        "registeredAccountsTitle": "គណនីសាខាដែលបានចុះឈ្មោះ",
+        "headerTitle": "BIDC សៀមរាប — សវនកម្មឧបករណ៍",
+        "exportPdfBtn": "នាំចេញ PDF សវនកម្ម",
+        "tabInventory": "បញ្ជីសវនកម្មទ្រព្យសម្បត្តិ",
+        "tabSnags": "បញ្ជីបញ្ហា និងភាពមិនប្រក្រតី",
+        "tabLogs": "កំណត់ហេតុសវនកម្ម",
+        "tabSync": "សមកាលកម្ម Cloud និង Apps Script",
+        "tabUsers": "គ្រប់គ្រងអ្នកប្រើប្រាស់",
+        "kpiTotal": "ទំនិញប្រគល់-ទទួលសរុប",
+        "kpiPassed": "បានផ្ទៀងផ្ទាត់ / ឆ្លង",
+        "kpiSnags": "បញ្ហាតិចតួច",
+        "kpiMissing": "បាត់ / មិនត្រូវគ្នា",
+        "kpiProgress": "វឌ្ឍនភាពសវនកម្ម",
+        "filterAllFloors": "គ្រប់ជាន់ / តំបន់",
+        "filterAllSystems": "គ្រប់ប្រព័ន្ធ និងប្រភេទ",
+        "filterAllStatuses": "គ្រប់ស្ថានភាពសវនកម្ម",
+        "pageTitle": "BIDC Bank សៀមរាប — ប្រព័ន្ធគ្រប់គ្រងសវនកម្ម និងការប្រគល់-ទទួលឧបករណ៍",
+        "phLoginUsername": "បញ្ចូលឈ្មោះអ្នកប្រើដែលបានចុះឈ្មោះ",
+        "syncNowBtn": "↻ សមកាលកម្មឥឡូវនេះ",
+        "syncNowTitle": "ទាញយកទិន្នន័យថ្មីបំផុតពី Google Sheets",
+        "headerContract": "កិច្ចសន្យា៖",
+        "headerContractor": "អ្នកម៉ៅការ៖",
+        "headerConsultant": "ទីប្រឹក្សា៖",
+        "logoutTitle": "ចេញពីប្រព័ន្ធ",
+        "kpiTotalSub": "MEP + គ្រឿងសង្ហារឹម",
+        "kpiSnagBadge": "ត្រូវការដោះស្រាយ",
+        "kpiMissingBadge": "សំខាន់",
+        "kpiAudited": "{audited} / {total} បានសវនកម្ម",
+        "phSearch": "ស្វែងរកលេខសម្គាល់ ឧបករណ៍ លក្ខណៈបច្ចេកទេស (ឧ. 18000 BTU, CCTV, Teller)...",
+        "floorGround": "ជាន់ផ្ទាល់ដី",
+        "floorMezzanine": "ជាន់ឡៅតឿ",
+        "floor1st": "ជាន់ទី១",
+        "floor2nd": "ជាន់ទី២ / អាហារដ្ឋាន",
+        "floorExterior": "ខាងក្រៅ / ដំបូល / ទូទាំងអគារ",
+        "sysPower": "A.I — ប្រព័ន្ធផ្គត់ផ្គង់ភ្លើង",
+        "sysWater": "A.II — ប្រព័ន្ធទឹក និងអនាម័យ",
+        "sysAC": "A.III — ម៉ាស៊ីនត្រជាក់",
+        "sysFire": "A.IV — ប្រព័ន្ធប្រកាសអាសន្នអគ្គិភ័យ",
+        "sysELV": "A.V — ELV / CCTV / បណ្តាញ",
+        "sysGenerator": "A.VI-VII — ម៉ាស៊ីនភ្លើង និង EDC",
+        "sysLogo": "B.I — ឡូហ្គោ និងស្លាកសញ្ញា",
+        "sysGroundFurn": "B.II — គ្រឿងសង្ហារឹមជាន់ផ្ទាល់ដី",
+        "sysMezzFurn": "B.III — គ្រឿងសង្ហារឹមជាន់ឡៅតឿ",
+        "sys1stFurn": "B.IV — គ្រឿងសង្ហារឹមជាន់ទី១",
+        "sys2ndFurn": "B.V — គ្រឿងសង្ហារឹមជាន់ទី២ / អាហារដ្ឋាន",
+        "statusPending": "កំពុងរង់ចាំសវនកម្ម",
+        "statusPass": "បានផ្ទៀងផ្ទាត់ / ឆ្លង",
+        "statusSnag": "បញ្ហាតិចតួច",
+        "statusMissing": "បាត់ / មិនត្រូវគ្នា",
+        "filterShowing": "កំពុងបង្ហាញ",
+        "filterItems": "ធាតុ",
+        "clearFiltersBtn": "សម្អាតតម្រង",
+        "bulkPassBtn": "✓ សម្គាល់ធាតុដែលបានត្រងថាបានផ្ទៀងផ្ទាត់ (អ្នកគ្រប់គ្រង)",
+        "thAssetId": "លេខសម្គាល់ទ្រព្យ",
+        "thEquipment": "ឧបករណ៍ / គ្រឿងសង្ហារឹម",
+        "thFloorSystem": "ជាន់ / ប្រព័ន្ធ",
+        "thContractQty": "ចំនួនតាមកិច្ចសន្យា",
+        "thVerifiedQty": "ចំនួនបានផ្ទៀងផ្ទាត់",
+        "thStatus": "ស្ថានភាព",
+        "thAction": "សកម្មភាព",
+        "snagTitle": "បញ្ជីកែតម្រូវ និងបញ្ហារបស់អ្នកម៉ៅការ (Diamond 168)",
+        "snagDesc": "ធាតុទាំងអស់ដែលត្រូវបានសម្គាល់ថាមានបញ្ហាតិចតួច ឬបាត់ / មិនត្រូវគ្នាក្នុងពេលផ្ទៀងផ្ទាត់នៅកន្លែងនឹងបង្ហាញនៅទីនេះ រហូតដល់បានកែតម្រូវ និងផ្ទៀងផ្ទាត់ឡើងវិញ។",
+        "printSnagBtn": "បោះពុម្ពរបាយការណ៍បញ្ហា",
+        "logsTitle": "ប្រវត្តិសវនកម្មនៅកន្លែងដែលមិនអាចកែប្រែបាន",
+        "logsDesc": "កំណត់ហេតុតាមលំដាប់ពេលវេលានៃរាល់ការត្រួតពិនិត្យរបស់អ្នកប្រើច្រើននាក់ ការផ្ទៀងផ្ទាត់ចំនួន និងការផ្លាស់ប្តូរស្ថានភាព។",
+        "downloadCsvBtn": "ទាញយកកំណត់ហេតុ CSV",
+        "thTimestamp": "កាលបរិច្ឆេទ និងពេលវេលា",
+        "thItemName": "ឈ្មោះធាតុ",
+        "thAuditor": "អ្នកសវនកម្ម",
+        "thResult": "លទ្ធផល",
+        "thNotesPhoto": "កំណត់ចំណាំ និងរូបថត",
+        "syncTitle": "សមកាលកម្ម Cloud សម្រាប់អ្នកប្រើច្រើននាក់ (Google Sheets + Drive)",
+        "syncBadgeLock": "LockService ការពារការសរសេរជាន់គ្នា",
+        "syncDesc": "ភ្ជាប់ផ្ទាំងគ្រប់គ្រងនេះទៅកាន់ URL នៃ Google Apps Script Web App របស់អ្នក ដើម្បីឲ្យអ្នកសវនកម្មច្រើននាក់លើទូរស័ព្ទ និងកុំព្យូទ័រយួរដៃអាចបញ្ជូនការត្រួតពិនិត្យក្នុងពេលតែមួយដោយមិនសរសេរជាន់គ្នា។ រូបថតនឹងរក្សាទុកដោយស្វ័យប្រវត្តិទៅក្នុងថត Google Drive របស់អ្នក BIDC_SiemReap_Audit_Photos។",
+        "syncUrlLabel": "URL នៃ Google Apps Script Web App",
+        "saveEndpointBtn": "រក្សាទុក URL Endpoint",
+        "restoreUrlBtn": "ស្តារ URL ដែលបានបង្កប់",
+        "pullBtn": "↓ ទាញយកទិន្នន័យចុងក្រោយពី Sheet",
+        "pushBtn": "↑ បញ្ជូន Master Seed ទៅ Sheet",
+        "syncHint": "សូមរង់ចាំ៖ ការសមកាលកម្មលើកដំបូងអាចចំណាយពេល 15–20 វិនាទី ខណៈ Google កំពុងដាស់ស្គ្រីប។ សូមរង់ចាំសារបញ្ជាក់ មុនពេលចុចម្តងទៀត — ផ្លាកស្ថានភាពខាងលើនឹងបង្ហាញលទ្ធផល។",
+        "setupGuideTitle": "មគ្គុទ្ទេសក៍ដំឡើងរហ័ស (3 នាទី)៖",
+        "setupStep1": "បង្កើត Google Sheet ថ្មីមួយដែលមានឈ្មោះថា BIDC_SiemReap_Audit_DB។",
+        "setupStep2": "បើក Extensions → Apps Script, បិទភ្ជាប់ស្គ្រីប Code.gs នៅខាងស្តាំ ហើយចុច Save។",
+        "setupStep3": "ចុច Deploy → New deployment → Web app (Execute as៖ Me, Who has access៖ Anyone)។",
+        "setupStep4": "ចម្លង URL នៃ Web App, បិទភ្ជាប់វានៅខាងលើ ហើយចុច Push Master Seed to Sheet។",
+        "scriptCardTitle": "Backend នៃ Google Apps Script (Code.gs)",
+        "scriptCardDesc": "រួមមាន LockService ការពារការសរសេរជាន់គ្នា និងការបញ្ជូនរូបថតទៅ Google Drive",
+        "copyCodeBtn": "ចម្លង Code.gs",
+        "usersFormTitle": "បន្ថែម / ធ្វើបច្ចុប្បន្នភាពសមាជិកក្រុមសវនកម្ម",
+        "userFullNameLabel": "ឈ្មោះពេញ / តួនាទី",
+        "userRoleLabel": "តួនាទី និងកម្រិតសិទ្ធិ",
+        "phUsernameExample": "ឧ. auditor.mep",
+        "phFullNameExample": "ឧ. Sokha (វិស្វករ MEP)",
+        "phPasswordExample": "កំណត់ពាក្យសម្ងាត់សម្រាប់ចូលប្រើ",
+        "roleAuditorOpt": "អ្នកសវនកម្ម (ត្រួតពិនិត្យ, ធ្វើបច្ចុប្បន្នភាពចំនួន, បញ្ជូនរូបថត)",
+        "roleAdminOpt": "អ្នកគ្រប់គ្រង (គ្រប់គ្រងពេញលេញ + អ្នកប្រើ និងការកំណត់ Cloud)",
+        "roleViewerOpt": "អ្នកមើលតែប៉ុណ្ណោះ (មើលផ្ទាំងគ្រប់គ្រង និងនាំចេញ PDF)",
+        "saveUserBtn": "រក្សាទុកគណនីអ្នកប្រើ",
+        "usersTableTitle": "អ្នកប្រើប្រាស់ប្រព័ន្ធសកម្ម",
+        "resetAuditBtn": "កំណត់វឌ្ឍនភាពសវនកម្មទាំងអស់ឡើងវិញ",
+        "thFullName": "ឈ្មោះពេញ",
+        "thRole": "តួនាទី",
+        "modalSystemZoneLabel": "ប្រព័ន្ធ / តំបន់៖",
+        "modalSpecsLabel": "លក្ខណៈបច្ចេកទេស៖",
+        "modalContractQtyLabel": "ចំនួនប្រគល់-ទទួលតាមកិច្ចសន្យា៖",
+        "modalResultLabel": "លទ្ធផលត្រួតពិនិត្យ",
+        "modalPassOpt": "✓ ឆ្លង / បានផ្ទៀងផ្ទាត់",
+        "modalSnagOpt": "⚠ បញ្ហាតិចតួច",
+        "modalMissingOpt": "✕ បាត់ / ខ្វះ",
+        "modalQtyLabel": "ចំនួនពិតប្រាកដដែលបានផ្ទៀងផ្ទាត់",
+        "modalAuditorLabel": "អ្នកត្រួតពិនិត្យ / អ្នកសវនកម្ម",
+        "modalNotesLabel": "កំណត់ចំណាំអំពីស្ថានភាព / កំហុស",
+        "phNotes": "បញ្ចូលលេខស៊េរី, កំណត់ចំណាំអំពីស្ថានភាព ឬការពិពណ៌នាបញ្ហា...",
+        "modalPhotoLabel": "រូបថតជាភស្តុតាង (កាមេរ៉ា ឬរូបភាពក្នុងទូរស័ព្ទ)",
+        "modalPhotoBtn": "ថត / បញ្ជូនរូបថត",
+        "modalCancelBtn": "បោះបង់",
+        "modalSaveBtn": "រក្សាទុក និងសមកាលកម្មកំណត់ត្រាសវនកម្ម",
+        "printTitle": "របាយការណ៍សវនកម្ម និងការប្រគល់-ទទួលឧបករណ៍",
+        "printContractLine": "កិច្ចសន្យាលេខ BIDC/271025/HDKT • មូលដ្ឋានប្រគល់-ទទួល៖ 27 វិច្ឆិកា 2026",
+        "printReportDateLabel": "កាលបរិច្ឆេទរបាយការណ៍៖",
+        "printGeneratedByLabel": "រៀបចំដោយ៖",
+        "printTotalLabel": "ធាតុសរុប",
+        "printMissingLabel": "បាត់ / ខ្វះ",
+        "printScheduleTitle": "តារាងផ្ទៀងផ្ទាត់ឧបករណ៍ពេញលេញ",
+        "printThId": "លេខសម្គាល់",
+        "printThDesc": "ការពិពណ៌នាឧបករណ៍ / ធាតុ",
+        "printThZone": "តំបន់",
+        "printThContract": "កិច្ចសន្យា",
+        "printThVerified": "បានផ្ទៀងផ្ទាត់",
+        "printThAuditorRemarks": "អ្នកសវនកម្ម / កំណត់ចំណាំ",
+        "printSignatureFor": "ជំនួសឲ្យ",
+        "badgePass": "ឆ្លង",
+        "badgeSnag": "បញ្ហា",
+        "badgeMissing": "បាត់",
+        "badgePending": "រង់ចាំ",
+        "roleAdmin": "អ្នកគ្រប់គ្រង",
+        "roleAuditor": "អ្នកសវនកម្ម",
+        "roleViewer": "អ្នកមើលតែប៉ុណ្ណោះ",
+        "emptyNoMatch": "រកមិនឃើញឧបករណ៍ដែលត្រូវនឹងការស្វែងរកទេ។ សូមសាកល្បងសម្អាតតម្រង។",
+        "notePrefix": "កំណត់ចំណាំ៖",
+        "byAuditor": "ដោយ {name}",
+        "btnInspect": "ត្រួតពិនិត្យ",
+        "btnUpdate": "ធ្វើបច្ចុប្បន្នភាព",
+        "viewOnly": "មើលតែប៉ុណ្ណោះ",
+        "emptyNoSnagsTitle": "គ្មានបញ្ហា ឬភាពមិនប្រក្រតីសកម្មទេ",
+        "emptyNoSnagsDesc": "ឧបករណ៍ទាំងអស់ដែលបានសវនកម្មបច្ចុប្បន្នបំពេញតាមលក្ខណៈបច្ចេកទេសនៃកិច្ចសន្យារបស់ BIDC Bank។",
+        "snagContractVs": "កិច្ចសន្យា ធៀបនឹង បានផ្ទៀងផ្ទាត់៖",
+        "snagRemarks": "កំណត់ចំណាំរបស់អ្នកសវនកម្ម៖",
+        "snagNoRemarks": "មិនមានកំណត់ចំណាំទេ",
+        "snagLoggedBy": "បានកត់ត្រាដោយ {auditor} នៅថ្ងៃ {date}",
+        "snagOpenPhoto": "↗ បើករូបថតពេញនៅក្នុង Google Drive",
+        "snagReinspectBtn": "ត្រួតពិនិត្យឡើងវិញ / សម្គាល់ថាបានកែតម្រូវ",
+        "emptyNoLogs": "មិនទាន់មានការដាក់បញ្ជូនកំណត់ត្រាសវនកម្មទេ។ ចុច “ត្រួតពិនិត្យ” លើធាតុណាមួយ ដើម្បីកត់ត្រាការត្រួតពិនិត្យ។",
+        "logDrivePhoto": "📷 រូបថត Drive",
+        "logPhoto": "📷 រូបថត",
+        "loginErrorMsg": "ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។ (ពាក្យសម្ងាត់លំនាំដើមសម្រាប់គណនីសាកល្បង៖ password123)",
+        "toastWelcome": "សូមស្វាគមន៍, {name} ({role})",
+        "toastSaved": "បានរក្សាទុក {id} ({result}) ហើយកំពុងសមកាលកម្មទៅ Google Cloud...",
+        "toastBulkPass": "បានសម្គាល់ធាតុ {count} ដែលកំពុងរង់ចាំថាបានផ្ទៀងផ្ទាត់",
+        "toastUserSaved": "បានរក្សាទុកអ្នកប្រើ {username} ({role})",
+        "toastPrimaryAdmin": "មិនអាចលុបគណនីអ្នកគ្រប់គ្រងចម្បងបានទេ។",
+        "toastUserRemoved": "បានលុបអ្នកប្រើ",
+        "toastResetAll": "ស្ថានភាពសវនកម្មទាំងអស់ត្រូវបានកំណត់ឡើងវិញទៅស្ថានភាពរង់ចាំដំបូង",
+        "toastEndpointSaved": "បានរក្សាទុក endpoint នៃ Google Apps Script",
+        "toastUrlRestored": "បានស្តារ URL នៃ Google Apps Script ដែលបានបង្កប់របស់ BIDC",
+        "toastNeedUrl": "សូមបញ្ចូល URL នៃ Google Apps Script Web App ដែលបានដាក់ឲ្យប្រើជាមុនសិន។",
+        "toastPushed": "ធាតុទាំង 252 និងអ្នកប្រើទាំងអស់ត្រូវបានបញ្ជូនទៅ Google Sheets!",
+        "toastSyncError": "កំហុសសមកាលកម្ម៖ {msg}",
+        "toastPulled": "បានសមកាលកម្មទិន្នន័យថ្មីបំផុតពី Google Sheets",
+        "toastSheetEmpty": "Google Sheet នៅទទេ — ចុច “Push Master Seed to Sheet” ដើម្បីចាប់ផ្តើម។",
+        "toastOfflinePull": "មិនអាចភ្ជាប់ទៅ URL នៃ Apps Script បានទេ។ កំពុងធ្វើការពីឃ្លាំងទិន្នន័យក្នុងស្រុក។",
+        "toastCodeCopied": "បានចម្លង Code.gs ទៅក្តារតម្បៀតខ្ទាស់!",
+        "badgeConnected": "បានភ្ជាប់ទៅ Google Cloud",
+        "badgeSyncingSheets": "កំពុងសមកាលកម្មទៅ Sheets...",
+        "badgeOfflineCached": "ក្រៅបណ្តាញ (បានរក្សាទុកក្នុងស្រុក)",
+        "badgeSynced": "បានសមកាលកម្មជាមួយ Google Cloud",
+        "badgePushing": "កំពុងបញ្ជូន Master Seed...",
+        "badgeSyncingUsers": "កំពុងសមកាលកម្មអ្នកប្រើ...",
+        "badgeSyncError": "កំហុសសមកាលកម្ម",
+        "badgePulling": "កំពុងទាញយកទិន្នន័យ Cloud...",
+        "badgeReadyToSeed": "បានភ្ជាប់ (រួចរាល់សម្រាប់ Seed)",
+        "badgeOfflineCache": "ក្រៅបណ្តាញ / ទិន្នន័យក្នុងស្រុក",
+        "primaryAdmin": "អ្នកគ្រប់គ្រងចម្បង",
+        "removeUserBtn": "លុប"
       },
       vi: {
-        appTitle: 'Chi nhánh Siem Reap — Kiểm toán & Bàn giao',
-        contractSubtitle: 'Hợp đồng: BIDC/271025/HDKT • Bàn giao: 27 Th11 2026',
-        usernameLabel: 'Tên đăng nhập',
-        passwordLabel: 'Mật khẩu',
-        signInBtn: 'Đăng nhập vào Không gian Kiểm toán',
-        registeredAccountsTitle: 'Tài khoản Chi nhánh đã đăng ký',
-        headerTitle: 'BIDC Siem Reap — Kiểm toán Thiết bị',
-        exportPdfBtn: 'Xuất PDF Kiểm toán',
-        tabInventory: 'Danh sách Kiểm toán Tài sản',
-        tabSnags: 'Hàng đợi Khiếm khuyết & Sai lệch',
-        tabLogs: 'Nhật ký Kiểm toán',
-        tabSync: 'Đồng bộ Cloud & Apps Script',
-        tabUsers: 'Quản lý Người dùng',
-        kpiTotal: 'Tổng số Hạng mục Bàn giao',
-        kpiPassed: 'Đã xác minh / Đạt',
-        kpiSnags: 'Khiếm khuyết nhỏ',
-        kpiMissing: 'Thiếu / Không khớp',
-        kpiProgress: 'Tiến độ Kiểm toán',
-        filterAllFloors: 'Tất cả Tầng / Khu vực',
-        filterAllSystems: 'Tất cả Hệ thống & Danh mục',
-        filterAllStatuses: 'Tất cả Trạng thái Kiểm toán'
+        "appTitle": "Chi nhánh Siem Reap — Kiểm toán & Bàn giao",
+        "contractSubtitle": "Hợp đồng: BIDC/271025/HDKT • Bàn giao: 27 Th11 2026",
+        "usernameLabel": "Tên đăng nhập",
+        "passwordLabel": "Mật khẩu",
+        "signInBtn": "Đăng nhập vào Không gian Kiểm toán",
+        "registeredAccountsTitle": "Tài khoản Chi nhánh đã đăng ký",
+        "headerTitle": "BIDC Siem Reap — Kiểm toán Thiết bị",
+        "exportPdfBtn": "Xuất PDF Kiểm toán",
+        "tabInventory": "Danh sách Kiểm toán Tài sản",
+        "tabSnags": "Hàng đợi Khiếm khuyết & Sai lệch",
+        "tabLogs": "Nhật ký Kiểm toán",
+        "tabSync": "Đồng bộ Cloud & Apps Script",
+        "tabUsers": "Quản lý Người dùng",
+        "kpiTotal": "Tổng số Hạng mục Bàn giao",
+        "kpiPassed": "Đã xác minh / Đạt",
+        "kpiSnags": "Khiếm khuyết nhỏ",
+        "kpiMissing": "Thiếu / Không khớp",
+        "kpiProgress": "Tiến độ Kiểm toán",
+        "filterAllFloors": "Tất cả Tầng / Khu vực",
+        "filterAllSystems": "Tất cả Hệ thống & Danh mục",
+        "filterAllStatuses": "Tất cả Trạng thái Kiểm toán",
+        "pageTitle": "BIDC Bank Siem Reap — Hệ thống Quản lý Kiểm toán & Bàn giao Thiết bị",
+        "phLoginUsername": "Nhập tên đăng nhập đã đăng ký",
+        "syncNowBtn": "↻ Đồng bộ ngay",
+        "syncNowTitle": "Lấy dữ liệu mới nhất từ Google Sheets",
+        "headerContract": "Hợp đồng:",
+        "headerContractor": "Nhà thầu:",
+        "headerConsultant": "Tư vấn:",
+        "logoutTitle": "Đăng xuất",
+        "kpiTotalSub": "MEP + Nội thất",
+        "kpiSnagBadge": "Cần xử lý",
+        "kpiMissingBadge": "Nghiêm trọng",
+        "kpiAudited": "{audited} / {total} đã kiểm toán",
+        "phSearch": "Tìm kiếm mã, thiết bị, thông số (VD: 18000 BTU, CCTV, Teller)...",
+        "floorGround": "Tầng trệt",
+        "floorMezzanine": "Tầng lửng",
+        "floor1st": "Lầu 1",
+        "floor2nd": "Lầu 2 / Căn-tin",
+        "floorExterior": "Bên ngoài / Mái / Toàn tòa nhà",
+        "sysPower": "A.I — Hệ thống Cấp điện",
+        "sysWater": "A.II — Hệ thống Cấp thoát nước",
+        "sysAC": "A.III — Hệ thống Điều hòa",
+        "sysFire": "A.IV — Hệ thống Báo cháy",
+        "sysELV": "A.V — ELV / CCTV / Mạng",
+        "sysGenerator": "A.VI-VII — Máy phát điện & EDC",
+        "sysLogo": "B.I — Logo & Biển hiệu",
+        "sysGroundFurn": "B.II — Nội thất Tầng trệt",
+        "sysMezzFurn": "B.III — Nội thất Tầng lửng",
+        "sys1stFurn": "B.IV — Nội thất Lầu 1",
+        "sys2ndFurn": "B.V — Nội thất Lầu 2 / Căn-tin",
+        "statusPending": "Chờ kiểm toán",
+        "statusPass": "Đã xác minh / Đạt",
+        "statusSnag": "Khiếm khuyết nhỏ",
+        "statusMissing": "Thiếu / Không khớp",
+        "filterShowing": "Đang hiển thị",
+        "filterItems": "hạng mục",
+        "clearFiltersBtn": "Xóa bộ lọc",
+        "bulkPassBtn": "✓ Đánh dấu các mục đã lọc là Đã xác minh (Quản trị)",
+        "thAssetId": "Mã tài sản",
+        "thEquipment": "Thiết bị / Nội thất",
+        "thFloorSystem": "Tầng / Hệ thống",
+        "thContractQty": "SL hợp đồng",
+        "thVerifiedQty": "SL đã xác minh",
+        "thStatus": "Trạng thái",
+        "thAction": "Thao tác",
+        "snagTitle": "Hàng đợi Khắc phục & Khiếm khuyết của Nhà thầu (Diamond 168)",
+        "snagDesc": "Tất cả các hạng mục bị gắn cờ Khiếm khuyết nhỏ hoặc Thiếu / Không khớp trong quá trình kiểm tra thực địa sẽ hiển thị tại đây cho đến khi được khắc phục và kiểm tra lại.",
+        "printSnagBtn": "In Báo cáo Khiếm khuyết",
+        "logsTitle": "Lịch sử Kiểm toán Thực địa không thể thay đổi",
+        "logsDesc": "Nhật ký theo trình tự thời gian của mọi lần kiểm tra đa người dùng, xác minh số lượng và thay đổi trạng thái.",
+        "downloadCsvBtn": "Tải xuống Nhật ký CSV",
+        "thTimestamp": "Thời gian",
+        "thItemName": "Tên hạng mục",
+        "thAuditor": "Kiểm toán viên",
+        "thResult": "Kết quả",
+        "thNotesPhoto": "Ghi chú & Ảnh",
+        "syncTitle": "Đồng bộ Cloud Đa người dùng (Google Sheets + Drive)",
+        "syncBadgeLock": "LockService chống ghi đè đồng thời",
+        "syncDesc": "Kết nối bảng điều khiển này với URL Web App Google Apps Script của bạn để nhiều kiểm toán viên trên điện thoại và laptop có thể gửi kết quả kiểm tra cùng lúc mà không ghi đè lên dòng của nhau. Ảnh sẽ tự động lưu vào thư mục Google Drive của bạn BIDC_SiemReap_Audit_Photos.",
+        "syncUrlLabel": "URL Web App Google Apps Script",
+        "saveEndpointBtn": "Lưu URL Endpoint",
+        "restoreUrlBtn": "Khôi phục URL đã nhúng",
+        "pullBtn": "↓ Lấy dữ liệu mới nhất từ Sheet",
+        "pushBtn": "↑ Đẩy Master Seed lên Sheet",
+        "syncHint": "Vui lòng chờ: lần đồng bộ đầu tiên có thể mất 15–20 giây trong khi Google khởi động script. Hãy chờ thông báo xác nhận trước khi bấm lại — huy hiệu trạng thái phía trên sẽ hiển thị kết quả.",
+        "setupGuideTitle": "Hướng dẫn Cài đặt Nhanh (3 phút):",
+        "setupStep1": "Tạo một Google Sheet mới có tên BIDC_SiemReap_Audit_DB.",
+        "setupStep2": "Mở Extensions → Apps Script, dán script Code.gs ở phía bên phải rồi bấm Save.",
+        "setupStep3": "Bấm Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).",
+        "setupStep4": "Sao chép URL Web App, dán vào ô phía trên rồi bấm Push Master Seed to Sheet.",
+        "scriptCardTitle": "Backend Google Apps Script (Code.gs)",
+        "scriptCardDesc": "Bao gồm LockService chống va chạm & tải ảnh lên Google Drive",
+        "copyCodeBtn": "Sao chép Code.gs",
+        "usersFormTitle": "Thêm / Cập nhật Thành viên Nhóm Kiểm toán",
+        "userFullNameLabel": "Họ tên / Chức danh",
+        "userRoleLabel": "Vai trò & Cấp quyền",
+        "phUsernameExample": "VD: auditor.mep",
+        "phFullNameExample": "VD: Sokha (Kỹ sư MEP)",
+        "phPasswordExample": "Đặt mật khẩu truy cập",
+        "roleAuditorOpt": "Kiểm toán viên (Kiểm tra, Cập nhật SL, Tải ảnh lên)",
+        "roleAdminOpt": "Quản trị viên (Toàn quyền + Người dùng & Cấu hình Cloud)",
+        "roleViewerOpt": "Người xem (Chỉ đọc Bảng điều khiển & Xuất PDF)",
+        "saveUserBtn": "Lưu Tài khoản Người dùng",
+        "usersTableTitle": "Người dùng Hệ thống đang hoạt động",
+        "resetAuditBtn": "Đặt lại toàn bộ Tiến độ Kiểm toán",
+        "thFullName": "Họ tên",
+        "thRole": "Vai trò",
+        "modalSystemZoneLabel": "Hệ thống / Khu vực:",
+        "modalSpecsLabel": "Thông số kỹ thuật:",
+        "modalContractQtyLabel": "SL bàn giao theo hợp đồng:",
+        "modalResultLabel": "Kết quả Kiểm tra",
+        "modalPassOpt": "✓ Đạt / Đã xác minh",
+        "modalSnagOpt": "⚠ Khiếm khuyết nhỏ",
+        "modalMissingOpt": "✕ Thiếu / Không đủ",
+        "modalQtyLabel": "SL thực tế đã xác minh",
+        "modalAuditorLabel": "Thanh tra viên / Kiểm toán viên",
+        "modalNotesLabel": "Ghi chú Tình trạng / Khiếm khuyết",
+        "phNotes": "Nhập số sê-ri, ghi chú tình trạng hoặc mô tả khiếm khuyết...",
+        "modalPhotoLabel": "Ảnh bằng chứng (Camera hoặc Thư viện)",
+        "modalPhotoBtn": "Chụp / Tải ảnh lên",
+        "modalCancelBtn": "Hủy",
+        "modalSaveBtn": "Lưu & Đồng bộ Hồ sơ Kiểm toán",
+        "printTitle": "BÁO CÁO KIỂM TOÁN & BÀN GIAO THIẾT BỊ",
+        "printContractLine": "Hợp đồng số BIDC/271025/HDKT • Mốc bàn giao: 27 tháng 11 năm 2026",
+        "printReportDateLabel": "Ngày báo cáo:",
+        "printGeneratedByLabel": "Người lập:",
+        "printTotalLabel": "Tổng số hạng mục",
+        "printMissingLabel": "Thiếu / Không đủ",
+        "printScheduleTitle": "Bảng Xác minh Thiết bị đầy đủ",
+        "printThId": "Mã",
+        "printThDesc": "Mô tả Thiết bị / Hạng mục",
+        "printThZone": "Khu vực",
+        "printThContract": "Hợp đồng",
+        "printThVerified": "Đã xác minh",
+        "printThAuditorRemarks": "Kiểm toán viên / Ghi chú",
+        "printSignatureFor": "THAY MẶT",
+        "badgePass": "Đạt",
+        "badgeSnag": "Khiếm khuyết",
+        "badgeMissing": "Thiếu",
+        "badgePending": "Chờ",
+        "roleAdmin": "Quản trị viên",
+        "roleAuditor": "Kiểm toán viên",
+        "roleViewer": "Người xem",
+        "emptyNoMatch": "Không tìm thấy thiết bị phù hợp. Hãy thử xóa bộ lọc.",
+        "notePrefix": "Ghi chú:",
+        "byAuditor": "bởi {name}",
+        "btnInspect": "Kiểm tra",
+        "btnUpdate": "Cập nhật",
+        "viewOnly": "Chỉ xem",
+        "emptyNoSnagsTitle": "Không có Khiếm khuyết hay Sai lệch đang hoạt động",
+        "emptyNoSnagsDesc": "Tất cả thiết bị đã kiểm toán hiện đáp ứng đúng thông số kỹ thuật hợp đồng của BIDC Bank.",
+        "snagContractVs": "Hợp đồng so với Đã xác minh:",
+        "snagRemarks": "Ghi chú của Kiểm toán viên:",
+        "snagNoRemarks": "Chưa nhập ghi chú",
+        "snagLoggedBy": "Được ghi bởi {auditor} vào {date}",
+        "snagOpenPhoto": "↗ Mở ảnh đầy đủ trong Google Drive",
+        "snagReinspectBtn": "Kiểm tra lại / Đánh dấu đã khắc phục",
+        "emptyNoLogs": "Chưa có hồ sơ kiểm toán nào được ghi. Bấm “Kiểm tra” trên một hạng mục để ghi lại.",
+        "logDrivePhoto": "📷 Ảnh Drive",
+        "logPhoto": "📷 Ảnh",
+        "loginErrorMsg": "Tên đăng nhập hoặc mật khẩu không đúng. (Mật khẩu mặc định cho tài khoản demo: password123)",
+        "toastWelcome": "Chào mừng, {name} ({role})",
+        "toastSaved": "Đã lưu {id} ({result}) & đang đồng bộ lên Google Cloud...",
+        "toastBulkPass": "Đã đánh dấu {count} hạng mục đang chờ là Đã xác minh",
+        "toastUserSaved": "Đã lưu người dùng {username} ({role})",
+        "toastPrimaryAdmin": "Không thể xóa tài khoản Quản trị chính.",
+        "toastUserRemoved": "Đã xóa người dùng",
+        "toastResetAll": "Tất cả trạng thái kiểm toán đã được đặt lại về Chờ ban đầu",
+        "toastEndpointSaved": "Đã lưu endpoint Google Apps Script",
+        "toastUrlRestored": "Đã khôi phục URL Google Apps Script đã nhúng của BIDC",
+        "toastNeedUrl": "Vui lòng nhập URL Web App Google Apps Script đã triển khai trước.",
+        "toastPushed": "Đã đẩy tất cả 252 hạng mục & người dùng lên Google Sheets!",
+        "toastSyncError": "Lỗi đồng bộ: {msg}",
+        "toastPulled": "Đã đồng bộ dữ liệu mới nhất từ Google Sheets",
+        "toastSheetEmpty": "Google Sheet đang trống — bấm “Push Master Seed to Sheet” để khởi tạo.",
+        "toastOfflinePull": "Không thể kết nối tới URL Apps Script. Đang làm việc từ bộ nhớ đệm cục bộ.",
+        "toastCodeCopied": "Đã sao chép Code.gs vào bộ nhớ tạm!",
+        "badgeConnected": "Đã kết nối Google Cloud",
+        "badgeSyncingSheets": "Đang đồng bộ lên Sheets...",
+        "badgeOfflineCached": "Ngoại tuyến (Đã lưu cục bộ)",
+        "badgeSynced": "Đã đồng bộ với Google Cloud",
+        "badgePushing": "Đang đẩy Master Seed...",
+        "badgeSyncingUsers": "Đang đồng bộ Người dùng...",
+        "badgeSyncError": "Lỗi đồng bộ",
+        "badgePulling": "Đang lấy dữ liệu Cloud...",
+        "badgeReadyToSeed": "Đã kết nối (Sẵn sàng Seed)",
+        "badgeOfflineCache": "Ngoại tuyến / Bộ nhớ đệm cục bộ",
+        "primaryAdmin": "Quản trị chính",
+        "removeUserBtn": "Xóa"
       }
     };
 
     function setLanguage(lang) {
       currentLang = lang;
       localStorage.setItem(STORAGE_KEYS.LANG, lang);
+      document.title = t('pageTitle');
 
       // Update active button styles
       ['en', 'kh', 'vi'].forEach(code => {
@@ -1276,7 +1783,73 @@
         if (dict[key]) el.textContent = dict[key];
       });
 
+      // Translate input / textarea placeholders
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+
+      // Translate title tooltips
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (dict[key]) el.title = dict[key];
+      });
+
+      // Re-apply the sync badge in the new language
+      updateSyncStatusBadge(currentBadgeKey, currentBadgeState);
+
       if (assets.length) refreshAllViews();
+    }
+
+    // Translate a dictionary key, with optional {placeholder} substitution.
+    // Falls back to English, then to the key itself.
+    function t(key, vars) {
+      const dict = I18N[currentLang] || I18N.en;
+      let s = (dict && dict[key] !== undefined) ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
+      if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+      return s;
+    }
+
+    function statusLabel(status) {
+      if (status === 'Pass') return t('badgePass');
+      if (status === 'Minor Snag') return t('badgeSnag');
+      if (status === 'Missing') return t('badgeMissing');
+      return t('badgePending');
+    }
+
+    function roleLabel(role) {
+      if (role === 'Admin') return t('roleAdmin');
+      if (role === 'Auditor') return t('roleAuditor');
+      if (role === 'Viewer') return t('roleViewer');
+      return role;
+    }
+
+    function floorLabel(floor) {
+      const map = {
+        'Ground Floor': 'floorGround',
+        'Mezzanine': 'floorMezzanine',
+        '1st Floor': 'floor1st',
+        '2nd Floor / Canteen': 'floor2nd',
+        'Exterior / Roof / All Floors': 'floorExterior'
+      };
+      return map[floor] ? t(map[floor]) : floor;
+    }
+
+    function systemLabel(system) {
+      const map = {
+        'Power Supply': 'sysPower',
+        'Water Supply & Sanitary': 'sysWater',
+        'Air Conditioner System': 'sysAC',
+        'Fire Alarm System': 'sysFire',
+        'Extra Low Voltage (ELV)': 'sysELV',
+        'Standby Generator & EDC': 'sysGenerator',
+        'Logo Signage': 'sysLogo',
+        'Ground Floor Furniture': 'sysGroundFurn',
+        'Mezzanine Floor Furniture': 'sysMezzFurn',
+        '1st Floor Furniture': 'sys1stFurn',
+        '2nd Floor / Canteen Furniture': 'sys2ndFurn'
+      };
+      return map[system] ? t(map[system]) : system;
     }
 
     function getLocalizedAssetName(asset) {
@@ -1334,7 +1907,7 @@
       document.getElementById('kpiMissingCount').textContent = missing;
       document.getElementById('kpiProgressText').textContent = `${progressPct}%`;
       document.getElementById('kpiProgressBar').style.width = `${progressPct}%`;
-      document.getElementById('kpiAuditedFraction').textContent = `${audited} / ${total} audited`;
+      document.getElementById('kpiAuditedFraction').textContent = t('kpiAudited', { audited, total });
       document.getElementById('badgeLogCount').textContent = auditLogs.length;
     }
 
@@ -1367,13 +1940,13 @@
     function getStatusBadgeHTML(status) {
       switch (status) {
         case 'Pass':
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Pass</span>`;
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ${t('badgePass')}</span>`;
         case 'Minor Snag':
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">⚠ Snag</span>`;
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">⚠ ${t('badgeSnag')}</span>`;
         case 'Missing':
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">✕ Missing</span>`;
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">✕ ${t('badgeMissing')}</span>`;
         default:
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">• Pending</span>`;
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">• ${t('badgePending')}</span>`;
       }
     }
 
@@ -1384,7 +1957,7 @@
       const canAudit = currentUser && (currentUser.role === 'Admin' || currentUser.role === 'Auditor');
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">No matching equipment items found. Try clearing filters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">${t('emptyNoMatch')}</td></tr>`;
         return;
       }
 
@@ -1397,17 +1970,17 @@
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4 align-top whitespace-nowrap">
               <span class="font-mono text-xs font-bold text-bidc-navy bg-bidc-light px-2 py-0.5 rounded">${a.id}</span>
-              <div class="text-[10px] text-slate-400 mt-1 md:hidden">${a.floor}</div>
+              <div class="text-[10px] text-slate-400 mt-1 md:hidden">${floorLabel(a.floor)}</div>
             </td>
             <td class="py-3 px-4 align-top">
               <div class="font-semibold text-slate-900 leading-snug">${displayTitle}</div>
               ${secondaryTitle}
               <div class="text-xs text-slate-500 mt-0.5">${a.specs}</div>
-              ${a.notes ? `<div class="mt-1 text-xs text-amber-800 bg-amber-50/80 px-2 py-0.5 rounded inline-block border border-amber-200/70">Note: ${a.notes}</div>` : ''}
+              ${a.notes ? `<div class="mt-1 text-xs text-amber-800 bg-amber-50/80 px-2 py-0.5 rounded inline-block border border-amber-200/70">${t('notePrefix')} ${a.notes}</div>` : ''}
             </td>
             <td class="py-3 px-4 align-top hidden md:table-cell whitespace-nowrap">
-              <div class="text-xs font-semibold text-slate-700">${a.floor}</div>
-              <div class="text-[11px] text-slate-400">${a.system}</div>
+              <div class="text-xs font-semibold text-slate-700">${floorLabel(a.floor)}</div>
+              <div class="text-[11px] text-slate-400">${systemLabel(a.system)}</div>
             </td>
             <td class="py-3 px-4 align-top text-right whitespace-nowrap font-semibold text-slate-700">
               ${a.contractQty} <span class="text-xs font-normal text-slate-400">${a.unit}</span>
@@ -1417,14 +1990,14 @@
             </td>
             <td class="py-3 px-4 align-top text-center whitespace-nowrap">
               ${getStatusBadgeHTML(a.status)}
-              ${a.auditor ? `<div class="text-[10px] text-slate-400 mt-1">by ${a.auditor}</div>` : ''}
+              ${a.auditor ? `<div class="text-[10px] text-slate-400 mt-1">${t('byAuditor', { name: a.auditor })}</div>` : ''}
             </td>
             <td class="py-3 px-4 align-top text-right whitespace-nowrap">
               ${canAudit
                 ? `<button onclick="openAuditModal('${a.id}')" class="px-3 py-1.5 rounded-xl bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-semibold shadow-xs transition">
-                     ${a.status === 'Pending' ? 'Inspect' : 'Update'}
+                     ${a.status === 'Pending' ? t('btnInspect') : t('btnUpdate')}
                    </button>`
-                : `<span class="text-xs text-slate-400 italic">View Only</span>`
+                : `<span class="text-xs text-slate-400 italic">${t('viewOnly')}</span>`
               }
             </td>
           </tr>
@@ -1440,8 +2013,8 @@
       if (!snags.length) {
         container.innerHTML = `
           <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200">
-            <div class="text-emerald-600 font-bold text-base">Zero Active Snags or Discrepancies</div>
-            <p class="text-xs text-slate-500 mt-1">All audited equipment currently meets BIDC Bank contract specifications.</p>
+            <div class="text-emerald-600 font-bold text-base">${t('emptyNoSnagsTitle')}</div>
+            <p class="text-xs text-slate-500 mt-1">${t('emptyNoSnagsDesc')}</p>
           </div>
         `;
         return;
@@ -1451,23 +2024,23 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 ${a.status === 'Missing' ? 'border-l-red-600' : 'border-l-amber-500'} border border-slate-200 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-xs font-bold text-bidc-navy bg-bidc-light px-2 py-0.5 rounded">${a.id} • ${a.floor}</span>
+              <span class="font-mono text-xs font-bold text-bidc-navy bg-bidc-light px-2 py-0.5 rounded">${a.id} • ${floorLabel(a.floor)}</span>
               ${getStatusBadgeHTML(a.status)}
             </div>
             <h4 class="font-bold text-slate-900 mt-2">${getLocalizedAssetName(a)}</h4>
             <p class="text-xs text-slate-500">${a.specs}</p>
             <div class="mt-2.5 bg-slate-50 rounded-xl p-2.5 text-xs space-y-1 border border-slate-100">
-              <div><strong>Contract vs Verified:</strong> ${a.contractQty} ${a.unit} vs <span class="text-red-600 font-bold">${a.verifiedQty} ${a.unit}</span></div>
-              <div><strong>Auditor Remarks:</strong> ${a.notes || 'No remarks entered'}</div>
-              <div class="text-slate-400">Logged by ${a.auditor || 'Inspector'} on ${a.lastAuditDate || 'N/A'}</div>
-              ${a.photoUrl ? `<div><a href="${a.photoUrl}" target="_blank" rel="noopener" class="text-sky-700 font-semibold hover:underline">↗ Open Full Photo in Google Drive</a></div>` : ''}
+              <div><strong>${t('snagContractVs')}</strong> ${a.contractQty} ${a.unit} vs <span class="text-red-600 font-bold">${a.verifiedQty} ${a.unit}</span></div>
+              <div><strong>${t('snagRemarks')}</strong> ${a.notes || t('snagNoRemarks')}</div>
+              <div class="text-slate-400">${t('snagLoggedBy', { auditor: a.auditor || t('roleAuditor'), date: a.lastAuditDate || 'N/A' })}</div>
+              ${a.photoUrl ? `<div><a href="${a.photoUrl}" target="_blank" rel="noopener" class="text-sky-700 font-semibold hover:underline">${t('snagOpenPhoto')}</a></div>` : ''}
             </div>
             ${a.photoData ? `<img src="${a.photoData}" alt="Defect proof" class="mt-2.5 h-28 w-full object-cover rounded-xl border border-slate-200" />` : ''}
           </div>
           ${canAudit ? `
             <div class="flex justify-end pt-2 border-t border-slate-100">
               <button onclick="openAuditModal('${a.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                Re-Inspect / Mark Rectified
+                ${t('snagReinspectBtn')}
               </button>
             </div>
           ` : ''}
@@ -1478,7 +2051,7 @@
     function renderAuditLogs() {
       const tbody = document.getElementById('auditLogsTableBody');
       if (!auditLogs.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">No audit submissions logged yet. Click "Inspect" on any item to record a check.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">${t('emptyNoLogs')}</td></tr>`;
         return;
       }
 
@@ -1492,7 +2065,7 @@
           <td class="py-2.5 px-4 whitespace-nowrap text-right font-bold">${log.verifiedQty}</td>
           <td class="py-2.5 px-4 text-xs text-slate-600">
             ${log.notes || '—'}
-            ${log.photoUrl ? `<a href="${log.photoUrl}" target="_blank" rel="noopener" class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold hover:underline">📷 Drive Photo</a>` : (log.hasPhoto ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">📷 Photo</span>` : '')}
+            ${log.photoUrl ? `<a href="${log.photoUrl}" target="_blank" rel="noopener" class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold hover:underline">${t('logDrivePhoto')}</a>` : (log.hasPhoto ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">${t('logPhoto')}</span>` : '')}
           </td>
         </tr>
       `).join('');
@@ -1508,7 +2081,7 @@
       activeAuditAssetId = assetId;
       document.getElementById('modalAssetId').textContent = asset.id;
       document.getElementById('modalAssetTitle').textContent = getLocalizedAssetName(asset);
-      document.getElementById('modalSystemZone').textContent = `${asset.system} • ${asset.floor}`;
+      document.getElementById('modalSystemZone').textContent = `${systemLabel(asset.system)} • ${floorLabel(asset.floor)}`;
       document.getElementById('modalSpecs').textContent = asset.specs;
       document.getElementById('modalContractQty').textContent = `${asset.contractQty} ${asset.unit}`;
 
@@ -1614,7 +2187,7 @@
 
       closeAuditModal();
       refreshAllViews();
-      showToast(`Saved ${assets[idx].id} (${result}) & syncing to Google Cloud...`, 'success');
+      showToast(t('toastSaved', { id: assets[idx].id, result: statusLabel(result) }), 'success');
 
       // Automatically push to your embedded Google Apps Script Web App
       const gasUrl = getActiveGasUrl();
@@ -1642,7 +2215,7 @@
 
       saveAssets();
       refreshAllViews();
-      showToast(`Marked ${updatedCount} pending items as Verified`, 'success');
+      showToast(t('toastBulkPass', { count: updatedCount }), 'success');
 
       if (updatedCount > 0 && getActiveGasUrl()) {
         pushAllToGoogleSheets(true);
@@ -1660,13 +2233,13 @@
           <td class="py-3 px-4 text-slate-600">${u.fullName}</td>
           <td class="py-3 px-4">
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${u.role === 'Admin' ? 'bg-purple-100 text-purple-800' : u.role === 'Auditor' ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'}">
-              ${u.role}
+              ${roleLabel(u.role)}
             </span>
           </td>
           <td class="py-3 px-4 text-right">
             ${u.username !== 'admin.bidc'
-              ? `<button onclick="deleteUser(${idx})" class="text-xs text-red-600 hover:underline font-semibold">Remove</button>`
-              : `<span class="text-xs text-slate-400">Primary Admin</span>`}
+              ? `<button onclick="deleteUser(${idx})" class="text-xs text-red-600 hover:underline font-semibold">${t('removeUserBtn')}</button>`
+              : `<span class="text-xs text-slate-400">${t('primaryAdmin')}</span>`}
           </td>
         </tr>
       `).join('');
@@ -1692,7 +2265,7 @@
       renderUsersTable();
       renderRegisteredUsersPreview();
       e.target.reset();
-      showToast(`User ${username} (${role}) saved`, 'success');
+      showToast(t('toastUserSaved', { username, role: roleLabel(role) }), 'success');
       syncUsersToCloud();
     }
 
@@ -1700,14 +2273,14 @@
       if (!currentUser || currentUser.role !== 'Admin') return;
       const target = users[idx];
       if (target && (target.username === 'navin.chhuk' || target.username === 'admin.bidc')) {
-        showToast('Primary Admin accounts cannot be deleted.', 'error');
+        showToast(t('toastPrimaryAdmin'), 'error');
         return;
       }
       users.splice(idx, 1);
       saveUsers();
       renderUsersTable();
       renderRegisteredUsersPreview();
-      showToast('User removed', 'info');
+      showToast(t('toastUserRemoved'), 'info');
       syncUsersToCloud();
     }
 
@@ -1717,7 +2290,7 @@
       localStorage.removeItem(STORAGE_KEYS.LOGS);
       initState();
       refreshAllViews();
-      showToast('All audit statuses reset to Pending baseline', 'info');
+      showToast(t('toastResetAll'), 'info');
     }
 
     // -------------------------------------------------------------------------
@@ -1741,10 +2314,10 @@
         <tr>
           <td style="font-family:monospace;font-weight:bold;">${a.id}</td>
           <td>${getLocalizedAssetName(a)}<br><span style="color:#64748b;font-size:8pt;">${a.specs}</span></td>
-          <td>${a.floor}</td>
+          <td>${floorLabel(a.floor)}</td>
           <td>${a.contractQty} ${a.unit}</td>
           <td>${a.status === 'Pending' ? '-' : `${a.verifiedQty} ${a.unit}`}</td>
-          <td><strong>${a.status}</strong></td>
+          <td><strong>${statusLabel(a.status)}</strong></td>
           <td>${a.auditor ? `${a.auditor}: ` : ''}${a.notes || ''}</td>
         </tr>
       `).join('');
@@ -1772,13 +2345,15 @@
     // -------------------------------------------------------------------------
     // 10. GOOGLE APPS SCRIPT CLOUD SYNC (LOCKSERVICE CONCURRENCY)
     // -------------------------------------------------------------------------
-    function updateSyncStatusBadge(text, state = 'online') {
+    function updateSyncStatusBadge(key, state = 'online') {
       const badge = document.getElementById('syncStatusBadge');
       const dot = document.getElementById('syncStatusDot');
       const label = document.getElementById('syncStatusText');
       if (!label) return;
 
-      label.textContent = text;
+      currentBadgeKey = key;
+      currentBadgeState = state;
+      label.textContent = t(key);
       if (state === 'syncing') {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-950/90 text-amber-300 border border-amber-700';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
@@ -1794,16 +2369,16 @@
     function saveGasUrl() {
       const url = document.getElementById('gasUrlInput').value.trim();
       localStorage.setItem(STORAGE_KEYS.GAS_URL, url || DEFAULT_APPS_SCRIPT_URL);
-      updateSyncStatusBadge('Connected to Google Cloud', 'online');
-      showToast('Google Apps Script endpoint saved', 'success');
+      updateSyncStatusBadge('badgeConnected', 'online');
+      showToast(t('toastEndpointSaved'), 'success');
       pullFromGoogleSheets(true);
     }
 
     function resetGasUrlToDefault() {
       localStorage.setItem(STORAGE_KEYS.GAS_URL, DEFAULT_APPS_SCRIPT_URL);
       document.getElementById('gasUrlInput').value = DEFAULT_APPS_SCRIPT_URL;
-      updateSyncStatusBadge('Connected to Google Cloud', 'online');
-      showToast('Restored embedded BIDC Google Apps Script URL', 'success');
+      updateSyncStatusBadge('badgeConnected', 'online');
+      showToast(t('toastUrlRestored'), 'success');
       pullFromGoogleSheets(true);
     }
 
@@ -1819,7 +2394,7 @@
 
     async function syncSingleRecordToCloud(gasUrl, asset, logEntry) {
       try {
-        updateSyncStatusBadge('Syncing to Sheets...', 'syncing');
+        updateSyncStatusBadge('badgeSyncingSheets', 'syncing');
         const res = await postToAppsScript(gasUrl, {
           action: 'AUDIT_ITEM',
           asset,
@@ -1832,9 +2407,9 @@
             saveAssets();
           }
         }
-        updateSyncStatusBadge('Synced with Google Cloud', 'online');
+        updateSyncStatusBadge('badgeSynced', 'online');
       } catch (err) {
-        updateSyncStatusBadge('Offline (Cached Locally)', 'offline');
+        updateSyncStatusBadge('badgeOfflineCached', 'offline');
       }
     }
 
@@ -1842,35 +2417,35 @@
       const gasUrl = getActiveGasUrl();
       if (!gasUrl) return;
       try {
-        updateSyncStatusBadge('Syncing Users...', 'syncing');
+        updateSyncStatusBadge('badgeSyncingUsers', 'syncing');
         await postToAppsScript(gasUrl, {
           action: 'SYNC_USERS',
           users
         });
-        updateSyncStatusBadge('Synced with Google Cloud', 'online');
+        updateSyncStatusBadge('badgeSynced', 'online');
       } catch (err) {
-        updateSyncStatusBadge('Offline (Cached Locally)', 'offline');
+        updateSyncStatusBadge('badgeOfflineCached', 'offline');
       }
     }
 
     async function pushAllToGoogleSheets(silent = false) {
       const gasUrl = getActiveGasUrl();
       if (!gasUrl) {
-        showToast('Please enter your deployed Google Apps Script Web App URL first.', 'error');
+        showToast(t('toastNeedUrl'), 'error');
         return;
       }
       try {
-        updateSyncStatusBadge('Pushing Master Seed...', 'syncing');
+        updateSyncStatusBadge('badgePushing', 'syncing');
         await postToAppsScript(gasUrl, {
           action: 'SEED_MASTER',
           assets,
           users
         });
-        updateSyncStatusBadge('Synced with Google Cloud', 'online');
-        if (!silent) showToast('All 252 items & users pushed to Google Sheets!', 'success');
+        updateSyncStatusBadge('badgeSynced', 'online');
+        if (!silent) showToast(t('toastPushed'), 'success');
       } catch (err) {
-        updateSyncStatusBadge('Sync Error', 'offline');
-        if (!silent) showToast('Sync error: ' + err.message, 'error');
+        updateSyncStatusBadge('badgeSyncError', 'offline');
+        if (!silent) showToast(t('toastSyncError', { msg: err.message }), 'error');
       }
     }
 
@@ -1878,7 +2453,7 @@
       const gasUrl = getActiveGasUrl();
       if (!gasUrl) return;
       try {
-        updateSyncStatusBadge('Pulling Cloud Data...', 'syncing');
+        updateSyncStatusBadge('badgePulling', 'syncing');
         const res = await fetch(`${gasUrl}?action=GET_ALL&t=${Date.now()}`);
         const data = await res.json();
         if (data && Array.isArray(data.assets) && data.assets.length) {
@@ -1910,15 +2485,15 @@
           }
 
           refreshAllViews();
-          updateSyncStatusBadge('Synced with Google Cloud', 'online');
-          if (notify) showToast(`Synced latest updates from Google Sheets`, 'success');
+          updateSyncStatusBadge('badgeSynced', 'online');
+          if (notify) showToast(t('toastPulled'), 'success');
         } else {
-          updateSyncStatusBadge('Connected (Ready to Seed)', 'online');
-          if (notify) showToast('Google Sheet is empty — click "Push Master Seed to Sheet" to initialize.', 'info');
+          updateSyncStatusBadge('badgeReadyToSeed', 'online');
+          if (notify) showToast(t('toastSheetEmpty'), 'info');
         }
       } catch (err) {
-        updateSyncStatusBadge('Offline / Local Cache', 'offline');
-        if (notify) showToast('Could not reach Apps Script URL. Working from local cache.', 'error');
+        updateSyncStatusBadge('badgeOfflineCache', 'offline');
+        if (notify) showToast(t('toastOfflinePull'), 'error');
       }
     }
 
@@ -1930,7 +2505,7 @@
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      showToast('Code.gs copied to clipboard!', 'success');
+      showToast(t('toastCodeCopied'), 'success');
     }
 
     function getAppsScriptTemplate() {
