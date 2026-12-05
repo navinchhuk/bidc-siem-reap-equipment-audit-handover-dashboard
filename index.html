@@ -126,6 +126,7 @@
                 <button onclick="pullFromGoogleSheets(true)" data-i18n-title="syncNowTitle" title="Pull latest updates from Google Sheets" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 border border-slate-700 transition">
                   <span data-i18n="syncNowBtn">↻ Sync Now</span>
                 </button>
+                <span class="text-[11px] text-slate-400 whitespace-nowrap"><span data-i18n="lastSyncedLabel">Last synced</span> <span id="lastSyncedTime">--:--:--</span></span>
               </div>
               <p class="text-[11px] text-slate-300 hidden sm:block">
                 <span data-i18n="headerContract">Contract:</span> <span class="font-semibold text-white">BIDC/271025/HDKT</span> • <span data-i18n="headerContractor">Contractor:</span> <span class="text-amber-200">Diamond 168</span> • <span data-i18n="headerConsultant">Consultant:</span> <span class="text-sky-200">Slabcheck</span>
@@ -431,6 +432,10 @@
                 <span data-i18n="pushBtn">↑ Push Master Seed to Sheet</span>
               </button>
             </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="autoSyncToggle" type="checkbox" checked onchange="toggleAutoSync(this.checked)" class="w-4 h-4 accent-emerald-600" />
+              <span data-i18n="autoSyncLabel">Auto-sync every 30 seconds</span>
+            </label>
             <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2" data-i18n="syncHint">Please wait: the first sync can take 15–20 seconds while Google wakes the script. Wait for the confirmation message before clicking again — the status badge above shows the result.</p>
 
             <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1.5">
@@ -998,7 +1003,8 @@
       USERS: 'bidc_sr_users_v2',
       SESSION: 'bidc_sr_session_v2',
       LANG: 'bidc_sr_lang_v2',
-      GAS_URL: 'bidc_sr_gas_url_v2'
+      GAS_URL: 'bidc_sr_gas_url_v2',
+      AUTO_SYNC: 'bidc_sr_autosync_v2'
     };
 
     const DEFAULT_USERS = [
@@ -1018,6 +1024,11 @@
     let users = [];
     let activeAuditAssetId = null;
     let currentModalPhotoBase64 = '';
+    let lastKnownMeta = null;
+    let autoSyncTimer = null;
+    let autoSyncTimeout = null;
+    let checkInFlight = false;
+    let pullInFlight = false;
 
     function getActiveGasUrl() {
       const stored = localStorage.getItem(STORAGE_KEYS.GAS_URL);
@@ -1078,6 +1089,7 @@
         localStorage.setItem(STORAGE_KEYS.GAS_URL, DEFAULT_APPS_SCRIPT_URL);
       }
       document.getElementById('gasUrlInput').value = activeGasUrl;
+      document.getElementById('autoSyncToggle').checked = isAutoSyncEnabled();
       updateSyncStatusBadge('badgeConnected', 'online');
 
       // Populate Apps Script code block
@@ -1153,6 +1165,7 @@
     }
 
     function logout() {
+      stopAutoSync();
       currentUser = null;
       sessionStorage.removeItem(STORAGE_KEYS.SESSION);
       document.getElementById('appShell').classList.add('hidden');
@@ -1185,6 +1198,9 @@
       }
 
       refreshAllViews();
+
+      // Start auto-sync polling now that the workspace is visible
+      startAutoSync();
     }
 
     // -------------------------------------------------------------------------
@@ -1280,6 +1296,8 @@
         "pullBtn": "↓ Pull Latest Sheet Data",
         "pushBtn": "↑ Push Master Seed to Sheet",
         "syncHint": "Please wait: the first sync can take 15–20 seconds while Google wakes the script. Wait for the confirmation message before clicking again — the status badge above shows the result.",
+        "autoSyncLabel": "Auto-sync every 30 seconds",
+        "lastSyncedLabel": "Last synced",
         "setupGuideTitle": "Quick Setup Guide (3 Minutes):",
         "setupStep1": "Create a new Google Sheet named BIDC_SiemReap_Audit_DB.",
         "setupStep2": "Open Extensions → Apps Script, paste the Code.gs script on the right, and click Save.",
@@ -1471,6 +1489,8 @@
         "pullBtn": "↓ ទាញយកទិន្នន័យចុងក្រោយពី Sheet",
         "pushBtn": "↑ បញ្ជូន Master Seed ទៅ Sheet",
         "syncHint": "សូមរង់ចាំ៖ ការសមកាលកម្មលើកដំបូងអាចចំណាយពេល 15–20 វិនាទី ខណៈ Google កំពុងដាស់ស្គ្រីប។ សូមរង់ចាំសារបញ្ជាក់ មុនពេលចុចម្តងទៀត — ផ្លាកស្ថានភាពខាងលើនឹងបង្ហាញលទ្ធផល។",
+        "autoSyncLabel": "សមកាលកម្មស្វ័យប្រវត្តិរៀងរាល់ 30 វិនាទី",
+        "lastSyncedLabel": "បានសមកាលកម្មចុងក្រោយ",
         "setupGuideTitle": "មគ្គុទ្ទេសក៍ដំឡើងរហ័ស (3 នាទី)៖",
         "setupStep1": "បង្កើត Google Sheet ថ្មីមួយដែលមានឈ្មោះថា BIDC_SiemReap_Audit_DB។",
         "setupStep2": "បើក Extensions → Apps Script, បិទភ្ជាប់ស្គ្រីប Code.gs នៅខាងស្តាំ ហើយចុច Save។",
@@ -1662,6 +1682,8 @@
         "pullBtn": "↓ Lấy dữ liệu mới nhất từ Sheet",
         "pushBtn": "↑ Đẩy Master Seed lên Sheet",
         "syncHint": "Vui lòng chờ: lần đồng bộ đầu tiên có thể mất 15–20 giây trong khi Google khởi động script. Hãy chờ thông báo xác nhận trước khi bấm lại — huy hiệu trạng thái phía trên sẽ hiển thị kết quả.",
+        "autoSyncLabel": "Tự động đồng bộ mỗi 30 giây",
+        "lastSyncedLabel": "Đồng bộ lần cuối",
         "setupGuideTitle": "Hướng dẫn Cài đặt Nhanh (3 phút):",
         "setupStep1": "Tạo một Google Sheet mới có tên BIDC_SiemReap_Audit_DB.",
         "setupStep2": "Mở Extensions → Apps Script, dán script Code.gs ở phía bên phải rồi bấm Save.",
@@ -2466,9 +2488,141 @@
       }
     }
 
+    // -------------------------------------------------------------------------
+    // AUTO-SYNC: poll the backend's lightweight ?check=1 endpoint every
+    // 30 seconds and only download the full data when something changed.
+    // 1-second polling is NOT possible: Apps Script takes 1-3s warm and
+    // 12-20s cold per request, and Google caps simultaneous executions
+    // at 30 per user — 1s polling from several phones would queue up
+    // and break syncing. The 30s meta-check is the closest workable
+    // version: cheap when nothing changed, full refresh when it did.
+    // -------------------------------------------------------------------------
+    function isAutoSyncEnabled() {
+      const stored = localStorage.getItem(STORAGE_KEYS.AUTO_SYNC);
+      return stored === null ? true : stored === '1';
+    }
+
+    function updateLastSyncedTime() {
+      const el = document.getElementById('lastSyncedTime');
+      if (!el) return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      el.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    function maxStringValue(rows, field) {
+      let latest = '';
+      (rows || []).forEach(r => {
+        const v = r[field];
+        if (v === '' || v === null || v === undefined) return;
+        const s = String(v);
+        if (!latest || s > latest) latest = s;
+      });
+      return latest;
+    }
+
+    // Identical djb2 hash to the backend's simpleHash() — both sides must
+    // agree on the signature for the same user list.
+    function simpleHash(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+      }
+      return h.toString(16);
+    }
+
+    // Fingerprint of the user list (username | fullName | role per user).
+    // Never includes passwords.
+    function usersSignature(users) {
+      const sig = (users || []).map(u => {
+        return [u.username || '', u.fullName || '', u.role || ''].join('|');
+      }).join('\n');
+      return simpleHash(sig);
+    }
+
+    // Build the same meta shape the backend's ?check=1 returns, from a
+    // full GET_ALL payload, so the two sides can be compared directly.
+    function computeMetaFromData(data) {
+      return {
+        assets: Array.isArray(data.assets) ? data.assets.length : 0,
+        logs: Array.isArray(data.logs) ? data.logs.length : 0,
+        users: Array.isArray(data.users) ? data.users.length : 0,
+        usersSig: usersSignature(data.users || []),
+        lastLog: maxStringValue(data.logs, 'timestamp'),
+        lastAssetUpdate: maxStringValue(data.assets, 'lastAuditDate')
+      };
+    }
+
+    function metasEqual(a, b) {
+      return !!a && !!b &&
+        a.assets === b.assets && a.logs === b.logs && a.users === b.users &&
+        a.usersSig === b.usersSig &&
+        a.lastLog === b.lastLog && a.lastAssetUpdate === b.lastAssetUpdate;
+    }
+
+    async function checkForUpdates() {
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) return;
+      if (!isAutoSyncEnabled()) return;
+      if (checkInFlight || pullInFlight) return;
+      // Never auto-refresh under a form someone is filling in
+      const modal = document.getElementById('auditModal');
+      if (modal && !modal.classList.contains('hidden')) return;
+      checkInFlight = true;
+      try {
+        const res = await fetch(`${gasUrl}?check=1&t=${Date.now()}`);
+        const meta = await res.json();
+        // meta.check === true proves the new backend is deployed; an old
+        // backend returns the full data instead, which we must NOT treat
+        // as a change signal (it would re-download everything every 30s).
+        if (!meta || meta.status !== 'ok' || meta.check !== true) return;
+        const fresh = {
+          assets: meta.assets || 0,
+          logs: meta.logs || 0,
+          users: meta.users || 0,
+          usersSig: meta.usersSig || '',
+          lastLog: meta.lastLog || '',
+          lastAssetUpdate: meta.lastAssetUpdate || ''
+        };
+        updateLastSyncedTime();
+        if (!metasEqual(fresh, lastKnownMeta)) {
+          await pullFromGoogleSheets(false);
+        }
+      } catch (err) {
+        // Silent: keep the old data and try again next cycle.
+        // Never toast on auto-checks.
+      } finally {
+        checkInFlight = false;
+      }
+    }
+
+    function startAutoSync() {
+      stopAutoSync();
+      if (!isAutoSyncEnabled()) return;
+      autoSyncTimer = setInterval(checkForUpdates, 30000);
+      autoSyncTimeout = setTimeout(checkForUpdates, 5000);
+    }
+
+    function stopAutoSync() {
+      if (autoSyncTimer) { clearInterval(autoSyncTimer); autoSyncTimer = null; }
+      if (autoSyncTimeout) { clearTimeout(autoSyncTimeout); autoSyncTimeout = null; }
+    }
+
+    function toggleAutoSync(enabled) {
+      localStorage.setItem(STORAGE_KEYS.AUTO_SYNC, enabled ? '1' : '0');
+      if (enabled) {
+        startAutoSync();
+        checkForUpdates();
+      } else {
+        stopAutoSync();
+      }
+    }
+
     async function pullFromGoogleSheets(notify = false) {
       const gasUrl = getActiveGasUrl();
       if (!gasUrl) return;
+      if (pullInFlight) return;
+      pullInFlight = true;
       try {
         updateSyncStatusBadge('badgePulling', 'syncing');
         const res = await fetch(`${gasUrl}?action=GET_ALL&t=${Date.now()}`);
@@ -2503,14 +2657,20 @@
 
           refreshAllViews();
           updateSyncStatusBadge('badgeSynced', 'online');
+          lastKnownMeta = computeMetaFromData(data);
+          updateLastSyncedTime();
           if (notify) showToast(t('toastPulled'), 'success');
         } else {
           updateSyncStatusBadge('badgeReadyToSeed', 'online');
+          lastKnownMeta = computeMetaFromData(data || {});
+          updateLastSyncedTime();
           if (notify) showToast(t('toastSheetEmpty'), 'info');
         }
       } catch (err) {
         updateSyncStatusBadge('badgeOfflineCache', 'offline');
         if (notify) showToast(t('toastOfflinePull'), 'error');
+      } finally {
+        pullInFlight = false;
       }
     }
 
@@ -2540,6 +2700,25 @@ function doGet(e) {
   const masterSheet = ss.getSheetByName(SHEET_MASTER);
   const logSheet = ss.getSheetByName(SHEET_LOGS);
   const userSheet = ss.getSheetByName(SHEET_USERS);
+
+  // Lightweight change check for the dashboard's auto-sync polling (?check=1).
+  // Returns only row counts + the latest timestamps, so a 30-second poll is
+  // cheap and the dashboard only downloads the full data when something
+  // actually changed. Reads just the two columns it needs.
+  if (e && e.parameter && e.parameter.check === '1') {
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        status: 'ok',
+        check: true,
+        assets: masterSheet ? Math.max(masterSheet.getLastRow() - 1, 0) : 0,
+        logs: logSheet ? Math.max(logSheet.getLastRow() - 1, 0) : 0,
+        users: userSheet ? Math.max(userSheet.getLastRow() - 1, 0) : 0,
+        usersSig: usersSignature(userSheet),
+        lastLog: latestValueInColumn(logSheet, 2),
+        lastAssetUpdate: latestValueInColumn(masterSheet, 15)
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 
   const assets = masterSheet ? sheetToObjects(masterSheet) : [];
   const logs = logSheet ? sheetToObjects(logSheet) : [];
@@ -2642,6 +2821,47 @@ function getOrCreateSheet(ss, name, headers) {
     sheet.appendRow(headers);
   }
   return sheet;
+}
+
+// Latest (max) non-empty value in a 1-based column, as a string, or ''.
+// Dates from Sheets come back as Date objects; normalise them to ISO
+// strings so the dashboard's string comparison matches this one exactly.
+function latestValueInColumn(sheet, col) {
+  if (!sheet) return '';
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return '';
+  const values = sheet.getRange(2, col, lastRow - 1, 1).getValues();
+  let latest = '';
+  values.forEach(function (row) {
+    const v = row[0];
+    if (v === '' || v === null || v === undefined) return;
+    const s = (v instanceof Date) ? v.toISOString() : String(v);
+    if (!latest || s > latest) latest = s;
+  });
+  return latest;
+}
+
+// Small deterministic hash (djb2) — the dashboard runs the identical
+// function, so both sides agree on the signature for the same data.
+function simpleHash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+  }
+  return h.toString(16);
+}
+
+// Fingerprint of the Users list (username | fullName | role per row).
+// Counts alone cannot catch a role/name edit that keeps the same number of
+// users, so the auto-sync check compares this too. Passwords are NEVER
+// included (column 3) and never leave the sheet in a check response.
+function usersSignature(sheet) {
+  if (!sheet || sheet.getLastRow() < 2) return simpleHash('');
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getValues();
+  const sig = values.map(function (r) {
+    return [r[0], r[1], r[3]].join('|');
+  }).join('\n');
+  return simpleHash(sig);
 }
 
 function sheetToObjects(sheet) {
