@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIDC Bank Siem Reap — Equipment Audit & Handover Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bidc: {
+              navy: '#0F294A',
+              blue: '#1E467A',
+              light: '#EAF1FA',
+              gold: '#C59B27',
+              accent: '#D97706'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Khmer', 'system-ui', 'sans-serif'],
+            khmer: ['Noto Sans Khmer', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Khmer', system-ui, sans-serif;
+    }
+    /* Custom scrollbar for sleek enterprise look */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print / PDF Export Styling */
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-break-inside { break-inside: avoid; page-break-inside: avoid; }
+      table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+      th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+      th { background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+  <!-- LOGIN GATE OVERLAY -->
+  <div id="loginScreen" class="fixed inset-0 z-40 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <!-- Top BIDC Corporate Header -->
+      <div class="bg-bidc-navy text-white p-6 relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-bidc-gold/20"></div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-bidc-gold/20 text-amber-300 border border-bidc-gold/40">
+            BIDC BANK PLC
+          </span>
+          <!-- Language switcher on login -->
+          <div class="flex bg-slate-800/80 rounded-lg p-0.5 border border-slate-700">
+            <button onclick="setLanguage('en')" class="lang-btn-en px-2 py-1 text-xs font-semibold rounded-md transition">EN</button>
+            <button onclick="setLanguage('kh')" class="lang-btn-kh px-2 py-1 text-xs font-semibold rounded-md transition">ខ្មែរ</button>
+            <button onclick="setLanguage('vi')" class="lang-btn-vi px-2 py-1 text-xs font-semibold rounded-md transition">VI</button>
+          </div>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight" data-i18n="appTitle">Siem Reap Branch — Audit & Handover</h1>
+        <p class="text-xs text-slate-300 mt-1" data-i18n="contractSubtitle">Contract: BIDC/271025/HDKT • Handover: 27 Nov 2026</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5" data-i18n="usernameLabel">Username</label>
+          <input id="loginUsername" type="text" required autocomplete="username" placeholder="Enter registered username"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-bidc-navy focus:border-bidc-navy outline-none text-sm transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5" data-i18n="passwordLabel">Password</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-bidc-navy focus:border-bidc-navy outline-none text-sm transition" />
+        </div>
+        <p id="loginError" class="text-xs text-red-600 font-medium hidden"></p>
+        <button type="submit" class="w-full bg-bidc-navy hover:bg-bidc-blue text-white font-semibold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+          <span data-i18n="signInBtn">Sign In to Audit Workspace</span>
+        </button>
+
+        <!-- Registered Directory (Usernames & Roles only, no passwords exposed) -->
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2" data-i18n="registeredAccountsTitle">Registered Branch Accounts</p>
+          <div id="registeredUsersPreview" class="grid grid-cols-1 gap-1.5 max-h-36 overflow-y-auto pr-1"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-bidc-navy text-white shadow-lg sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+          <!-- Brand & Contract Info -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-bidc-gold/20 border border-bidc-gold/50 flex items-center justify-center font-extrabold text-bidc-gold text-sm shrink-0">
+              BIDC
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-sm sm:text-base font-bold leading-tight" data-i18n="headerTitle">BIDC Siem Reap — Equipment Audit</h1>
+                <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-emerald-300 border border-slate-700">
+                  <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span id="syncStatusText">Connected to Google Cloud</span>
+                </span>
+                <button onclick="pullFromGoogleSheets(true)" title="Pull latest updates from Google Sheets" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 border border-slate-700 transition">
+                  ↻ Sync Now
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-300 hidden sm:block">
+                Contract: <span class="font-semibold text-white">BIDC/271025/HDKT</span> • Contractor: <span class="text-amber-200">Diamond 168</span> • Consultant: <span class="text-sky-200">Slabcheck</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Controls: Language Toggle, Print Report, User Profile -->
+          <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+            <!-- Trilingual Toggle -->
+            <div class="flex bg-slate-800/90 rounded-xl p-1 border border-slate-700" role="group" aria-label="Language selector">
+              <button onclick="setLanguage('en')" class="lang-btn-en px-2.5 py-1 text-xs font-bold rounded-lg transition">EN</button>
+              <button onclick="setLanguage('kh')" class="lang-btn-kh px-2.5 py-1 text-xs font-bold rounded-lg transition">ខ្មែរ</button>
+              <button onclick="setLanguage('vi')" class="lang-btn-vi px-2.5 py-1 text-xs font-bold rounded-lg transition">VI</button>
+            </div>
+
+            <!-- Export PDF / Print Report -->
+            <button onclick="prepareAndPrintReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs font-semibold shadow flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span class="hidden md:inline" data-i18n="exportPdfBtn">Export Audit PDF</span>
+            </button>
+
+            <!-- Active User Pill & Logout -->
+            <div class="flex items-center gap-2 bg-slate-800/70 pl-3 pr-1.5 py-1 rounded-xl border border-slate-700">
+              <div class="text-right hidden sm:block">
+                <div id="currentUserName" class="text-xs font-bold text-white leading-none">Admin</div>
+                <div id="currentUserRole" class="text-[10px] font-semibold text-amber-300 uppercase mt-0.5">ADMIN</div>
+              </div>
+              <button onclick="logout()" title="Sign Out" class="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-300 hover:text-red-300 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="flex gap-1 overflow-x-auto pb-2 pt-1 text-xs sm:text-sm font-semibold">
+          <button onclick="switchTab('inventory')" id="tab-inventory" class="nav-tab px-3.5 py-2 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 bg-white text-bidc-navy shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <span data-i18n="tabInventory">Asset Audit List</span>
+            <span id="badgeTotalCount" class="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-bidc-light text-bidc-navy">252</span>
+          </button>
+
+          <button onclick="switchTab('snags')" id="tab-snags" class="nav-tab px-3.5 py-2 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span data-i18n="tabSnags">Snag & Discrepancy Queue</span>
+            <span id="badgeSnagCount" class="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-amber-500/20 text-amber-300 border border-amber-400/30">0</span>
+          </button>
+
+          <button onclick="switchTab('logs')" id="tab-logs" class="nav-tab px-3.5 py-2 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10">
+            <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span data-i18n="tabLogs">Audit Trail Logs</span>
+            <span id="badgeLogCount" class="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-slate-700 text-slate-200">0</span>
+          </button>
+
+          <button onclick="switchTab('sync')" id="tab-sync" class="nav-tab px-3.5 py-2 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10">
+            <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            <span data-i18n="tabSync">Cloud Sync & Apps Script</span>
+          </button>
+
+          <button onclick="switchTab('users')" id="tab-users" class="nav-tab hidden px-3.5 py-2 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10">
+            <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <span data-i18n="tabUsers">User Management</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6 no-print">
+
+      <!-- KPI METRICS HEADER -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="text-xs font-semibold text-slate-500 uppercase" data-i18n="kpiTotal">Total Handover Items</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpiTotalItems" class="text-2xl font-extrabold text-bidc-navy">252</span>
+            <span class="text-xs font-medium text-slate-400">MEP + Furniture</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="text-xs font-semibold text-emerald-600 uppercase" data-i18n="kpiPassed">Verified / Passed</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpiPassedCount" class="text-2xl font-extrabold text-emerald-600">0</span>
+            <span id="kpiPassedPct" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0%</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="text-xs font-semibold text-amber-600 uppercase" data-i18n="kpiSnags">Minor Snags</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpiSnagCount" class="text-2xl font-extrabold text-amber-600">0</span>
+            <span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Action Req</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="text-xs font-semibold text-red-600 uppercase" data-i18n="kpiMissing">Missing / Mismatch</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpiMissingCount" class="text-2xl font-extrabold text-red-600">0</span>
+            <span class="text-xs font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded-full">Critical</span>
+          </div>
+        </div>
+
+        <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase" data-i18n="kpiProgress">Audit Progress</span>
+            <span id="kpiProgressText" class="text-xs font-extrabold text-bidc-navy">0%</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5 mt-2 overflow-hidden">
+            <div id="kpiProgressBar" class="bg-bidc-navy h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1.5 flex justify-between">
+            <span id="kpiAuditedFraction">0 / 252 audited</span>
+            <span>$58,281.99 (25%)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 1: ASSET AUDIT INVENTORY LIST                                  -->
+      <!-- =================================================================== -->
+      <section id="view-inventory" class="space-y-4">
+        <!-- Filter & Search Controls -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Search input -->
+            <div class="lg:col-span-2 relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="searchInput" type="text" oninput="renderAssetTable()" placeholder="Search ID, equipment, specs (e.g., 18000 BTU, CCTV, Teller)..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-bidc-navy focus:border-bidc-navy outline-none" />
+            </div>
+
+            <!-- Floor / Zone Filter -->
+            <div>
+              <select id="filterFloor" onchange="renderAssetTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-bidc-navy outline-none">
+                <option value="ALL" data-i18n="filterAllFloors">All Floors / Zones</option>
+                <option value="Ground Floor">Ground Floor</option>
+                <option value="Mezzanine">Mezzanine Floor</option>
+                <option value="1st Floor">1st Floor</option>
+                <option value="2nd Floor / Canteen">2nd Floor / Canteen</option>
+                <option value="Exterior / Roof / All Floors">Exterior / Roof / Building-Wide</option>
+              </select>
+            </div>
+
+            <!-- System Group Filter -->
+            <div>
+              <select id="filterSystem" onchange="renderAssetTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-bidc-navy outline-none">
+                <option value="ALL" data-i18n="filterAllSystems">All Systems & Categories</option>
+                <option value="Power Supply">A.I — Power Supply</option>
+                <option value="Water Supply & Sanitary">A.II — Water & Sanitary</option>
+                <option value="Air Conditioner System">A.III — Air Conditioning</option>
+                <option value="Fire Alarm System">A.IV — Fire Alarm</option>
+                <option value="Extra Low Voltage (ELV)">A.V — ELV / CCTV / Network</option>
+                <option value="Standby Generator & EDC">A.VI-VII — Generator & EDC</option>
+                <option value="Logo Signage">B.I — Logo & Signage</option>
+                <option value="Ground Floor Furniture">B.II — Ground Floor Furniture</option>
+                <option value="Mezzanine Floor Furniture">B.III — Mezzanine Furniture</option>
+                <option value="1st Floor Furniture">B.IV — 1st Floor Furniture</option>
+                <option value="2nd Floor / Canteen Furniture">B.V — 2nd Floor / Canteen</option>
+              </select>
+            </div>
+
+            <!-- Audit Status Filter -->
+            <div>
+              <select id="filterStatus" onchange="renderAssetTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-bidc-navy outline-none">
+                <option value="ALL" data-i18n="filterAllStatuses">All Audit Statuses</option>
+                <option value="Pending">Pending Audit</option>
+                <option value="Pass">Verified / Pass</option>
+                <option value="Minor Snag">Minor Snag</option>
+                <option value="Missing">Missing / Mismatch</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Quick Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div class="text-slate-500">
+              Showing <span id="filteredCountLabel" class="font-bold text-slate-800">252</span> items
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium transition">
+                Clear Filters
+              </button>
+              <button id="btnBulkPassFiltered" onclick="bulkMarkVisiblePass()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition">
+                ✓ Mark Filtered as Verified (Admin)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive Asset Table / Mobile Cards -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-4">Asset ID</th>
+                  <th class="py-3 px-4">Equipment / Furniture Item</th>
+                  <th class="py-3 px-4 hidden md:table-cell">Floor / System</th>
+                  <th class="py-3 px-4 text-right">Contract Qty</th>
+                  <th class="py-3 px-4 text-right">Verified Qty</th>
+                  <th class="py-3 px-4 text-center">Status</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="assetTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 2: SNAG & DISCREPANCY QUEUE                                    -->
+      <!-- =================================================================== -->
+      <section id="view-snags" class="hidden space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-amber-900">Contractor Rectification & Snag Queue (Diamond 168)</h2>
+            <p class="text-xs text-amber-800 mt-0.5">All items flagged with <strong>Minor Snag</strong> or <strong>Missing / Mismatch</strong> during field verification appear here until rectified and re-verified.</p>
+          </div>
+          <button onclick="prepareAndPrintReport()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm shrink-0">
+            Print Snag Report
+          </button>
+        </div>
+
+        <div id="snagListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 3: IMMUTABLE AUDIT TRAIL LOGS                                  -->
+      <!-- =================================================================== -->
+      <section id="view-logs" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-bidc-navy">Immutable Field Audit History</h2>
+            <p class="text-xs text-slate-500">Chronological log of every multi-user inspection entry, quantity verification, and status change.</p>
+          </div>
+          <button onclick="exportLogsCSV()" class="px-3.5 py-2 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-semibold rounded-xl shadow-sm">
+            Download CSV Log
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-4">Timestamp</th>
+                  <th class="py-3 px-4">Asset ID</th>
+                  <th class="py-3 px-4">Item Name</th>
+                  <th class="py-3 px-4">Auditor</th>
+                  <th class="py-3 px-4">Result</th>
+                  <th class="py-3 px-4 text-right">Verified Qty</th>
+                  <th class="py-3 px-4">Notes & Photo</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 4: GOOGLE SHEETS & DRIVE CLOUD SYNC + APPS SCRIPT CODE         -->
+      <!-- =================================================================== -->
+      <section id="view-sync" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Connection & Sync Card -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-bidc-navy">Multi-User Cloud Sync (Google Sheets + Drive)</h2>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">LockService Concurrency</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Connect this dashboard to your Google Apps Script Web App URL so multiple auditors on phones and laptops can submit inspections simultaneously without overwriting each other's rows. Photos automatically save into your Google Drive folder <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">BIDC_SiemReap_Audit_Photos</code>.
+            </p>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Google Apps Script Web App URL</label>
+              <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-bidc-navy outline-none" />
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btnSaveGasUrl" onclick="saveGasUrl()" class="px-4 py-2 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                Save Endpoint URL
+              </button>
+              <button onclick="resetGasUrlToDefault()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+                Restore Embedded URL
+              </button>
+              <button onclick="pullFromGoogleSheets(true)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <span>↓ Pull Latest Sheet Data</span>
+              </button>
+              <button onclick="pushAllToGoogleSheets()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <span>↑ Push Master Seed to Sheet</span>
+              </button>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1.5">
+              <div class="font-bold text-slate-700">Quick Setup Guide (3 Minutes):</div>
+              <ol class="list-decimal list-inside text-slate-600 space-y-1">
+                <li>Create a new Google Sheet named <strong>BIDC_SiemReap_Audit_DB</strong>.</li>
+                <li>Open <strong>Extensions → Apps Script</strong>, paste the <code class="text-bidc-navy font-semibold">Code.gs</code> script on the right, and click Save.</li>
+                <li>Click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+                <li>Copy the Web App URL, paste it above, and click <strong>Push Master Seed to Sheet</strong>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Copyable Apps Script Card -->
+          <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Google Apps Script Backend (Code.gs)</h3>
+                <p class="text-[11px] text-slate-400">Includes LockService anti-collision & Google Drive photo upload</p>
+              </div>
+              <button onclick="copyAppsScriptCode()" class="px-3 py-1.5 bg-bidc-gold hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-lg transition">
+                Copy Code.gs
+              </button>
+            </div>
+            <pre id="appsScriptCodeBlock" class="text-[11px] font-mono bg-slate-950/90 text-emerald-300 p-3.5 rounded-xl overflow-x-auto max-h-80 border border-slate-800 leading-relaxed"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 5: USER MANAGEMENT (ADMIN ONLY)                                -->
+      <!-- =================================================================== -->
+      <section id="view-users" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Add New User Form -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="text-base font-bold text-bidc-navy">Add / Update Audit Team Member</h2>
+            <form onsubmit="handleAddUser(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username</label>
+                <input id="newUsername" type="text" required placeholder="e.g., auditor.mep" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name / Title</label>
+                <input id="newFullName" type="text" required placeholder="e.g., Sokha (MEP Engineer)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+                <input id="newPassword" type="text" required placeholder="Set access password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-bidc-navy" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Role & Permission Level</label>
+                <select id="newUserRole" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-bidc-navy">
+                  <option value="Auditor">Auditor (Inspect, Update Qty, Upload Photos)</option>
+                  <option value="Admin">Admin (Full Control + User & Cloud Config)</option>
+                  <option value="Viewer">Viewer (Read-Only Dashboard & PDF Export)</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-2.5 bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-bold rounded-xl shadow transition">
+                Save User Account
+              </button>
+            </form>
+          </div>
+
+          <!-- Registered Users Table -->
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-bidc-navy">Active System Users</h3>
+              <button onclick="resetAllAuditData()" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-semibold">
+                Reset All Audit Progress
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                    <th class="py-3 px-4">Username</th>
+                    <th class="py-3 px-4">Full Name</th>
+                    <th class="py-3 px-4">Role</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- INSPECTION MODAL (FIELD AUDIT ENTRY)                                -->
+    <!-- =================================================================== -->
+    <div id="auditModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto no-print">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-auto">
+        <div class="bg-bidc-navy text-white px-5 py-4 flex items-center justify-between">
+          <div>
+            <span id="modalAssetId" class="text-xs font-mono bg-white/15 px-2 py-0.5 rounded text-amber-300">MEP-I-01</span>
+            <h3 id="modalAssetTitle" class="text-base font-bold mt-1 leading-snug">Main Switch Board</h3>
+          </div>
+          <button onclick="closeAuditModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="auditForm" onsubmit="submitAuditEntry(event)" class="p-5 space-y-4">
+          <!-- Specs & Contract Info Summary -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500">System / Zone:</span>
+              <span id="modalSystemZone" class="font-semibold text-slate-800">Power Supply • Ground Floor</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Specifications:</span>
+              <span id="modalSpecs" class="font-medium text-slate-700 text-right max-w-xs">Powder coated electrical cabinet, MCCB</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Contract Handover Qty:</span>
+              <span id="modalContractQty" class="font-bold text-bidc-navy">1.00 Set</span>
+            </div>
+          </div>
+
+          <!-- Inspection Status Selection -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Inspection Result</label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="auditResult" value="Pass" class="peer sr-only" checked />
+                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 font-bold text-xs transition">
+                  ✓ Pass / Verified
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="auditResult" value="Minor Snag" class="peer sr-only" />
+                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 font-bold text-xs transition">
+                  ⚠ Minor Snag
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="auditResult" value="Missing" class="peer sr-only" />
+                <div class="text-center py-2.5 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-50 peer-checked:text-red-800 font-bold text-xs transition">
+                  ✕ Missing / Short
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Verified Quantity & Auditor Name -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Actual Verified Qty</label>
+              <input id="modalVerifiedQty" type="number" step="0.01" min="0" required
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-bidc-navy outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Inspector / Auditor</label>
+              <input id="modalAuditorName" type="text" required
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:ring-2 focus:ring-bidc-navy outline-none" />
+            </div>
+          </div>
+
+          <!-- Condition Notes -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Condition / Defect Notes</label>
+            <textarea id="modalNotes" rows="2" placeholder="Enter serial number, condition remarks, or snag description..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-bidc-navy outline-none"></textarea>
+          </div>
+
+          <!-- Photo Evidence Capture / Upload -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Photo Proof (Camera or Gallery)</label>
+            <div class="flex items-center gap-3">
+              <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-bidc-navy bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                <svg class="w-4 h-4 text-bidc-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Capture / Upload Photo</span>
+                <input id="modalPhotoInput" type="file" accept="image/*" capture="environment" onchange="handlePhotoSelected(event)" class="hidden" />
+              </label>
+              <div id="modalPhotoPreviewBox" class="hidden relative w-14 h-14 rounded-xl overflow-hidden border border-slate-300 shrink-0">
+                <img id="modalPhotoPreviewImg" src="" alt="Evidence" class="w-full h-full object-cover" />
+                <button type="button" onclick="clearModalPhoto()" class="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full w-4 h-4 text-[10px] flex items-center justify-center">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Buttons -->
+          <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+            <button type="button" onclick="closeAuditModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              Cancel
+            </button>
+            <button id="btnSubmitAudit" type="submit" class="px-5 py-2.5 rounded-xl bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-bold shadow transition">
+              Save & Sync Audit Record
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PRINT-ONLY FORMAL PDF AUDIT REPORT TEMPLATE                         -->
+    <!-- =================================================================== -->
+    <div id="printReportSection" class="hidden print-only p-6 max-w-4xl mx-auto">
+      <div class="border-b-2 border-slate-900 pb-4 mb-4 flex justify-between items-start">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">BIDC BANK PLC — SIEM REAP BRANCH</div>
+          <h1 class="text-xl font-extrabold text-slate-900 mt-1">EQUIPMENT & HANDOVER AUDIT REPORT</h1>
+          <p class="text-xs text-slate-600 mt-0.5">Contract No. BIDC/271025/HDKT • Handover Baseline: 27 November 2026</p>
+        </div>
+        <div class="text-right text-xs">
+          <div><strong>Report Date:</strong> <span id="printReportDate"></span></div>
+          <div><strong>Generated By:</strong> <span id="printGeneratedBy"></span></div>
+        </div>
+      </div>
+
+      <!-- Summary Stats Box -->
+      <div class="grid grid-cols-4 gap-3 mb-5 text-center">
+        <div class="border border-slate-300 p-2 rounded">
+          <div class="text-[10px] uppercase text-slate-500 font-bold">Total Items</div>
+          <div id="printTotal" class="text-base font-extrabold">252</div>
+        </div>
+        <div class="border border-slate-300 p-2 rounded">
+          <div class="text-[10px] uppercase text-emerald-700 font-bold">Verified / Pass</div>
+          <div id="printPassed" class="text-base font-extrabold text-emerald-700">0</div>
+        </div>
+        <div class="border border-slate-300 p-2 rounded">
+          <div class="text-[10px] uppercase text-amber-700 font-bold">Minor Snags</div>
+          <div id="printSnags" class="text-base font-extrabold text-amber-700">0</div>
+        </div>
+        <div class="border border-slate-300 p-2 rounded">
+          <div class="text-[10px] uppercase text-red-700 font-bold">Missing / Short</div>
+          <div id="printMissing" class="text-base font-extrabold text-red-700">0</div>
+        </div>
+      </div>
+
+      <h2 class="text-sm font-bold uppercase text-slate-800 mb-2">Complete Equipment Verification Schedule</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Equipment / Item Description</th>
+            <th>Zone</th>
+            <th>Contract</th>
+            <th>Verified</th>
+            <th>Status</th>
+            <th>Auditor / Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="printReportTableBody"></tbody>
+      </table>
+
+      <!-- Tri-Party Signature Block -->
+      <div class="grid grid-cols-3 gap-6 mt-10 pt-6 text-center text-xs print-break-inside">
+        <div>
+          <div class="font-bold uppercase">FOR AND ON BEHALF OF</div>
+          <div class="font-extrabold mt-0.5">BIDC BANK PLC (PARTY A)</div>
+          <div class="h-16"></div>
+          <div class="border-t border-slate-400 pt-1 font-semibold">Chhuon Leng / Nguyen Manh Cuong / Tauch Chansandab</div>
+        </div>
+        <div>
+          <div class="font-bold uppercase">FOR AND ON BEHALF OF</div>
+          <div class="font-extrabold mt-0.5">DIAMOND 168 CO., LTD (PARTY B)</div>
+          <div class="h-16"></div>
+          <div class="border-t border-slate-400 pt-1 font-semibold">Ly Ya / Hong Ty</div>
+        </div>
+        <div>
+          <div class="font-bold uppercase">FOR AND ON BEHALF OF</div>
+          <div class="font-extrabold mt-0.5">SLABCHECK CONSULTANT (PARTY C)</div>
+          <div class="h-16"></div>
+          <div class="border-t border-slate-400 pt-1 font-semibold">Lai Zanet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & PRE-LOADED MASTER INVENTORY            -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 2. COMPLETE PRE-LOADED MASTER ASSET INVENTORY (ALL 252 HANDOVER ITEMS)
+    //    Format: [id, part, system, floor, en, kh, vi, specs, unit, qty]
+    // -------------------------------------------------------------------------
+    const RAW_HANDOVER_ITEMS = [
+      // PART A — I. POWER SUPPLY (43 Items)
+      ["MEP-I-01","Part A: MEP","Power Supply","Ground Floor","Main Switch Board (MSB)","ទូភ្លើងមេ (MSB)","Tủ điện tổng (MSB)","Powder coated electrical cabinet, with connection accessories and MCCB","Set",1],
+      ["MEP-I-02","Part A: MEP","Power Supply","Ground Floor","Ground floor electric cabinet","ទូភ្លើងជាន់ផ្ទាល់ដី","Tủ điện tầng trệt","Floor distribution cabinet","Set",1],
+      ["MEP-I-03","Part A: MEP","Power Supply","Mezzanine","Mezzanine electrical cabinet","ទូភ្លើងជាន់ឡៅតឿ","Tủ điện tầng lửng","Floor distribution cabinet","Set",1],
+      ["MEP-I-04","Part A: MEP","Power Supply","1st Floor","1st floor electric cabinet","ទូភ្លើងជាន់ទី១","Tủ điện lầu 1","Floor distribution cabinet","Set",1],
+      ["MEP-I-05","Part A: MEP","Power Supply","2nd Floor / Canteen","2nd floor electric cabinet","ទូភ្លើងជាន់ទី២","Tủ điện lầu 2","Floor distribution cabinet","Set",1],
+      ["MEP-I-06","Part A: MEP","Power Supply","Ground Floor","Transaction counter electrical panel","ផ្ទាំងភ្លើងបញ្ជរប្រតិបត្តិការ","Bảng điện quầy giao dịch","18-module built-in cabinet with matching accessories","Pc",1],
+      ["MEP-I-07","Part A: MEP","Power Supply","Ground Floor","Security post electrical panel","ផ្ទាំងភ្លើងប៉ុស្តិ៍សន្តិសុខ","Bảng điện chốt bảo vệ","12-module built-in cabinet with matching accessories","Pc",1],
+      ["MEP-I-08","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable Tray System: Cu/XLPE/PVC 4x35mm2+E16mm2","ខ្សែកាបភ្លើង Cu/XLPE/PVC 4x35mm2+E16mm2","Cáp điện Cu/XLPE/PVC 4x35mm2+E16mm2","Main feeder power cable","m",45.5],
+      ["MEP-I-09","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable Tray System: Cu/XLPE/PVC 4x10mm2+E10mm2","ខ្សែកាបភ្លើង Cu/XLPE/PVC 4x10mm2+E10mm2","Cáp điện Cu/XLPE/PVC 4x10mm2+E10mm2","Sub-feeder power cable","m",4.4],
+      ["MEP-I-10","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable Tray System: Cu/XLPE/PVC 4x6mm2+E6mm2","ខ្សែកាបភ្លើង Cu/XLPE/PVC 4x6mm2+E6mm2","Cáp điện Cu/XLPE/PVC 4x6mm2+E6mm2","Distribution cable","m",80.1],
+      ["MEP-I-11","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable Tray System: Cu/XLPE/PVC 4x4mm2+E4mm2","ខ្សែកាបភ្លើង Cu/XLPE/PVC 4x4mm2+E4mm2","Cáp điện Cu/XLPE/PVC 4x4mm2+E4mm2","Distribution cable","m",86.8],
+      ["MEP-I-12","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable Tray System: Cu/XLPE/PVC-FR 4x6mm2+E6mm2","ខ្សែកាបធន់ភ្លើង Cu/XLPE/PVC-FR 4x6mm2+E6mm2","Cáp chống cháy Cu/XLPE/PVC-FR 4x6mm2+E6mm2","Fire-resistant feeder cable","m",25],
+      ["MEP-I-13","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable tray 200x50mm","ស្ពានខ្សែភ្លើង 200x50mm","Máng cáp 200x50mm","200x50mm cable tray","m",12],
+      ["MEP-I-14","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable trunking T100x50mm","ទុយោជ្រុងដាក់ខ្សែភ្លើង T100x50mm","Máng cáp hộp T100x50mm","T100x50mm cable trunking","m",86],
+      ["MEP-I-15","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Accessories of cable trunking","សម្ភារៈបន្ទាប់បន្សំស្ពានខ្សែភ្លើង","Phụ kiện máng cáp","Brackets, bends, couplers","Set",1],
+      ["MEP-I-16","Part A: MEP","Power Supply","Ground Floor","LED Pivoting Downlight","អំពូល LED Pivoting Downlight","Đèn LED âm trần xoay góc","Adjustable recessed LED","Set",59],
+      ["MEP-I-17","Part A: MEP","Power Supply","Exterior / Roof / All Floors","LED Moisture-resistant recessed downlight (Batch 1)","អំពូល LED ការពារសំណើម (ប្រភេទ១)","Đèn LED âm trần chống ẩm (Đợt 1)","Moisture-resistant recessed LED","Set",46],
+      ["MEP-I-18","Part A: MEP","Power Supply","Exterior / Roof / All Floors","LED Downlight","អំពូល LED Downlight ទូទៅ","Đèn LED âm trần tiêu chuẩn","Recessed LED downlight","Set",204],
+      ["MEP-I-19","Part A: MEP","Power Supply","Exterior / Roof / All Floors","LED Moisture-resistant recessed downlight (Batch 2)","អំពូល LED ការពារសំណើម (ប្រភេទ២)","Đèn LED âm trần chống ẩm (Đợt 2)","Moisture-resistant recessed LED","Set",34],
+      ["MEP-I-20","Part A: MEP","Power Supply","Exterior / Roof / All Floors","LED panel 600x600mm","អំពូល LED Panel 600x600mm","Đèn LED Panel 600x600mm","600x600mm ceiling grid LED panel","Set",62],
+      ["MEP-I-21","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Wall light","អំពូលជាប់ជញ្ជាំង","Đèn gắn tường","Wall-mounted light fixture","Set",4],
+      ["MEP-I-22","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Ceiling light","អំពូលជាប់ពិដាន","Đèn ốp trần","Surface ceiling light","Set",8],
+      ["MEP-I-23","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Explosion Proof Lighting","អំពូលការពារការផ្ទុះ","Đèn chống cháy nổ","Generator/utility room safety light","Set",2],
+      ["MEP-I-24","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Floodlight","អំពូលហ្វាបំភ្លឺខាងក្រៅ","Đèn pha chiếu sáng","Exterior facade floodlight","Set",4],
+      ["MEP-I-25","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Security fence floodlight","អំពូលហ្វារបងសន្តិសុខ","Đèn pha hàng rào bảo vệ","Perimeter security lighting","Set",3],
+      ["MEP-I-26","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Bollard light","អំពូលបង្គោលសួន","Đèn trụ sân vườn","Exterior pathway bollard light","Set",12],
+      ["MEP-I-27","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Exhaust fan","កង្ហារបឺតខ្យល់","Quạt hút thông gió","Restroom/utility ventilation fan","Pc",7],
+      ["MEP-I-28","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install 1-way switch 10A-220V","កុងតាក់ភ្លើង ១ គ្រាប់ 10A-220V","Công tắc 1 chiều 10A-220V","10A-220V single switch","Pc",13],
+      ["MEP-I-29","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install double 1-way switch 10A-220V","កុងតាក់ភ្លើង ២ គ្រាប់ 10A-220V","Công tắc đôi 1 chiều 10A-220V","10A-220V double switch","Pc",14],
+      ["MEP-I-30","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install three socket 1-way switch 10A-220V","កុងតាក់ភ្លើង ៣ គ្រាប់ 10A-220V","Công tắc ba 1 chiều 10A-220V","10A-220V triple switch","Pc",4],
+      ["MEP-I-31","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install 2-way switch 10A-220V","កុងតាក់បិទបើក ២ ទិស 10A-220V","Công tắc 2 chiều 10A-220V","Stairway/corridor 2-way switch","Pc",6],
+      ["MEP-I-32","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install double three-gang socket 16A","ព្រីភ្លើងភ្លោះ ៣ រន្ធ 16A","Ổ cắm đôi 3 chấu 16A","16A universal double socket","Pc",112],
+      ["MEP-I-33","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Rectangular in-wall electrical box","ប្រអប់ជើងកុងតាក់បង្កប់ជញ្ជាំង","Đế âm tường chữ nhật","Flush-mounted wall box","Pc",149],
+      ["MEP-I-34","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable cu/PVC 1x2.5mm2","ខ្សែភ្លើង Cu/PVC 1x2.5mm2","Dây điện Cu/PVC 1x2.5mm2","Socket circuit wiring","m",3242],
+      ["MEP-I-35","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable cu/PVC 1x1.5mm2","ខ្សែភ្លើង Cu/PVC 1x1.5mm2","Dây điện Cu/PVC 1x1.5mm2","Lighting circuit wiring","m",3734],
+      ["MEP-I-36","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Cable cu/PVC 1x4mm2","ខ្សែភ្លើង Cu/PVC 1x4mm2","Dây điện Cu/PVC 1x4mm2","Heavy/AC circuit wiring","m",264.3],
+      ["MEP-I-37","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install D25 PVC conduit (hidden)","ទុយោ PVC D25 បង្កប់ជញ្ជាំង","Ống luồn dây PVC D25 (âm tường)","Concealed D25 conduit","m",95.58],
+      ["MEP-I-38","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install D25 PVC conduit (exposed)","ទុយោ PVC D25 លើពិដាន","Ống luồn dây PVC D25 (nổi)","Surface/ceiling D25 conduit","m",398.64],
+      ["MEP-I-39","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install D20 PVC conduit (hidden)","ទុយោ PVC D20 បង្កប់ជញ្ជាំង","Ống luồn dây PVC D20 (âm tường)","Concealed D20 conduit","m",478.14],
+      ["MEP-I-40","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Install D20 PVC conduit (exposed)","ទុយោ PVC D20 លើពិដាន","Ống luồn dây PVC D20 (nổi)","Surface/ceiling D20 conduit","m",1847.28],
+      ["MEP-I-41","Part A: MEP","Power Supply","Exterior / Roof / All Floors","Accessories: Straight connector, T-box, Ceiling junction box...","គ្រឿងតំណទុយោ និងប្រអប់បំបែកខ្សែ","Phụ kiện ống: Nối thẳng, hộp chia ngã...","Straight connector, T-box, ceiling junction box","Set",5],
+      ["MEP-I-42","Part A: MEP","Power Supply","Exterior / Roof / All Floors","D85/65 corrugated HDPE pipe","ទុយោអង្កាញ់ HDPE D85/65","Ống gân xoắn HDPE D85/65","Underground main power sleeve","m",40.6],
+      ["MEP-I-43","Part A: MEP","Power Supply","Exterior / Roof / All Floors","D32/25 corrugated HDPE pipe","ទុយោអង្កាញ់ HDPE D32/25","Ống gân xoắn HDPE D32/25","Underground exterior lighting sleeve","m",373.7],
+
+      // PART A — II. WATER SUPPLY SYSTEM (All 80 Individual Line Items: Feed Water 1–32, Drain Pipe 33–70, Sanitary Ware 71–80)
+      ["MEP-II-01","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","PPR D20 Cold water pipe","ទុយោទឹកស្អាត PPR D20","Ống cấp nước lạnh PPR D20","Feed water system D20","m",150.96],
+      ["MEP-II-02","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","PPR D25 Cold water pipe","ទុយោទឹកស្អាត PPR D25","Ống cấp nước lạnh PPR D25","Feed water system D25","m",97.92],
+      ["MEP-II-03","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","PPR D32 Cold water pipe","ទុយោទឹកស្អាត PPR D32","Ống cấp nước lạnh PPR D32","Feed water system D32","m",116.7],
+      ["MEP-II-04","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","PPR D40 Cold water pipe","ទុយោទឹកស្អាត PPR D40","Ống cấp nước lạnh PPR D40","Feed water system D40","m",11.4],
+      ["MEP-II-05","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","PPR D50 Cold water pipe","ទុយោទឹកស្អាត PPR D50","Ống cấp nước lạnh PPR D50","Feed water system D50","m",18.12],
+      ["MEP-II-06","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D20 PPR Elbow","កែង PPR D20","Co PPR D20","PPR elbow fitting D20","Pc",62],
+      ["MEP-II-07","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D25 PPR Elbow","កែង PPR D25","Co PPR D25","PPR elbow fitting D25","Pc",11],
+      ["MEP-II-08","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D32 PPR Elbow","កែង PPR D32","Co PPR D32","PPR elbow fitting D32","Pc",27],
+      ["MEP-II-09","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D50 PPR Elbow","កែង PPR D50","Co PPR D50","PPR elbow fitting D50","Pc",3],
+      ["MEP-II-10","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D25/20 PPR T","តេ PPR D25/20","Tê giảm PPR D25/20","PPR reducing tee D25/20","Pc",30],
+      ["MEP-II-11","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D50/32 PPR T","តេ PPR D50/32","Tê giảm PPR D50/32","PPR reducing tee D50/32","Pc",12],
+      ["MEP-II-12","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D40/32 PPR T","តេ PPR D40/32","Tê giảm PPR D40/32","PPR reducing tee D40/32","Pc",5],
+      ["MEP-II-13","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D50/40 PPR Reducer","សុងបង្រួម PPR D50/40","Nối giảm PPR D50/40","PPR reducer D50/40","Pc",2],
+      ["MEP-II-14","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D40/32 PPR Reducer","សុងបង្រួម PPR D40/32","Nối giảm PPR D40/32","PPR reducer D40/32","Pc",3],
+      ["MEP-II-15","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D25/20 PPR Reducer","សុងបង្រួម PPR D25/20","Nối giảm PPR D25/20","PPR reducer D25/20","Pc",23],
+      ["MEP-II-16","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D32 PPR Coupling","ម៉ង់សុង PPR D32","Măng sông PPR D32","PPR coupling D32","Pc",15],
+      ["MEP-II-17","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D20 PPR Elbow female","កែងតំណញី PPR D20","Co ren trong PPR D20","PPR female threaded elbow D20","Pc",65],
+      ["MEP-II-18","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D50 Two-way valve","វ៉ានបិទបើក ២ ទិស D50","Van khóa 2 chiều D50","D50 isolation valve","Pc",3],
+      ["MEP-II-19","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D32 Two-way valve","វ៉ានបិទបើក ២ ទិស D32","Van khóa 2 chiều D32","D32 isolation valve","Pc",5],
+      ["MEP-II-20","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D25 Two-way valve","វ៉ានបិទបើក ២ ទិស D25","Van khóa 2 chiều D25","D25 isolation valve","Pc",8],
+      ["MEP-II-21","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D32 One-way valve","វ៉ានទប់ទឹក ១ ទិស D32","Van một chiều D32","D32 check valve","Pc",1],
+      ["MEP-II-22","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D50 One-way valve","វ៉ានទប់ទឹក ១ ទិស D50","Van một chiều D50","D50 check valve","Pc",1],
+      ["MEP-II-23","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 uPVC Drain valve","វ៉ានបង្ហូរទឹក uPVC D60","Van xả uPVC D60","D60 drain valve","Pc",2],
+      ["MEP-II-24","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Faucet (Feed water system)","ក្បាលរ៉ូប៊ីណេទឹក","Vòi nước tiện ích","Utility water faucets","Set",6],
+      ["MEP-II-25","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D20 Manual Ball Valve","វ៉ានបាល់បិទបើកដោយដៃ D20","Van bi tay gạt D20","D20 manual ball valve","Pc",6],
+      ["MEP-II-26","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D40 Foot valve","វ៉ានជើងទម្របូមទឹក D40","Rọ bơm / Van chân D40","D40 pump suction foot valve","Pc",1],
+      ["MEP-II-27","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Water pump 5m3/h; h=25m (Lepono)","ម៉ូទ័របូមទឹក Lepono 5m3/h; h=25m","Máy bơm nước Lepono 5m3/h; h=25m","Brand: Lepono, 5m³/h, head 25m","Pc",1],
+      ["MEP-II-28","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Pressure pump 5L/s; h=25m (Panasonic)","ម៉ូទ័រជំរុញសម្ពាធទឹក Panasonic 5L/s; h=25m","Máy bơm tăng áp Panasonic 5L/s; h=25m","Brand: Panasonic, 5L/s, head 25m","Pc",1],
+      ["MEP-II-29","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","2500L Water tank","ធុងស្តុកទឹកចំណុះ ២,៥០០ លីត្រ","Bồn chứa nước 2.500 lít","2 x 2,500L water storage tanks","Pc",2],
+      ["MEP-II-30","Part A: MEP","Water Supply & Sanitary","Ground Floor","Water meter","កុងទ័រវាស់ទឹកស្អាត","Đồng hồ đo nước","Incoming water meter","Pc",1],
+      ["MEP-II-31","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Solenoid valve with sensor","វ៉ានអគ្គិសនី និងសេនស័រកម្រិតទឹក","Van điện từ kèm cảm biến","Automatic tank level solenoid valve","Pc",1],
+      ["MEP-II-32","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Float Valve","វ៉ានបាល់អណ្តែតទឹក","Van phao cơ","Mechanical tank float valve","Pc",1],
+      ["MEP-II-33","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D42 uPVC drain pipe","ទុយោបង្ហូរទឹក uPVC D42","Ống thoát nước uPVC D42","Drain pipe system D42","m",42],
+      ["MEP-II-34","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 uPVC drain pipe","ទុយោបង្ហូរទឹក uPVC D60","Ống thoát nước uPVC D60","Drain pipe system D60","m",270.15],
+      ["MEP-II-35","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D76 uPVC drain pipe","ទុយោបង្ហូរទឹក uPVC D76","Ống thoát nước uPVC D76","Drain pipe system D76","m",142.5],
+      ["MEP-II-36","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D90 uPVC drain pipe","ទុយោបង្ហូរទឹក uPVC D90","Ống thoát nước uPVC D90","Drain pipe system D90","m",81.75],
+      ["MEP-II-37","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114 uPVC drain pipe","ទុយោបង្ហូរទឹក uPVC D114","Ống thoát nước uPVC D114","Drain pipe system D114","m",164.85],
+      ["MEP-II-38","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D168 uPVC drain pipe","ទុយោបង្ហូរទឹក uPVC D168","Ống thoát nước uPVC D168","Drain pipe system D168","m",30],
+      ["MEP-II-39","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D200 HDPE drain pipe","ទុយោបង្ហូរទឹក HDPE D200","Ống thoát nước HDPE D200","Underground main drain pipe D200","m",79.8],
+      ["MEP-II-40","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D42 uPVC elbow","កែង uPVC D42","Co uPVC D42","90° uPVC elbow D42","Pc",18],
+      ["MEP-II-41","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 uPVC elbow","កែង uPVC D60","Co uPVC D60","90° uPVC elbow D60","Pc",44],
+      ["MEP-II-42","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D76 uPVC elbow","កែង uPVC D76","Co uPVC D76","90° uPVC elbow D76","Pc",7],
+      ["MEP-II-43","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D90 uPVC elbow","កែង uPVC D90","Co uPVC D90","90° uPVC elbow D90","Pc",5],
+      ["MEP-II-44","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D42 uPVC 45/60 deg elbow","កែង ៤៥ ដឺក្រេ uPVC D42","Lơi / Co 45 độ uPVC D42","45/60° uPVC elbow D42","Pc",36],
+      ["MEP-II-45","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 uPVC 45/60 deg elbow","កែង ៤៥ ដឺក្រេ uPVC D60","Lơi / Co 45 độ uPVC D60","45/60° uPVC elbow D60","Pc",156],
+      ["MEP-II-46","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D76 uPVC 45/60 deg elbow","កែង ៤៥ ដឺក្រេ uPVC D76","Lơi / Co 45 độ uPVC D76","45/60° uPVC elbow D76","Pc",20],
+      ["MEP-II-47","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D90 uPVC 45/60 deg elbow","កែង ៤៥ ដឺក្រេ uPVC D90","Lơi / Co 45 độ uPVC D90","45/60° uPVC elbow D90","Pc",7],
+      ["MEP-II-48","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114 uPVC 45/60 deg elbow","កែង ៤៥ ដឺក្រេ uPVC D114","Lơi / Co 45 độ uPVC D114","45/60° uPVC elbow D114","Pc",38],
+      ["MEP-II-49","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 uPVC T","តេ uPVC D60","Tê uPVC D60","uPVC tee D60","Pc",23],
+      ["MEP-II-50","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D76 uPVC T","តេ uPVC D76","Tê uPVC D76","uPVC tee D76","Pc",7],
+      ["MEP-II-51","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114/60 uPVC T","តេបង្រួម uPVC D114/60","Tê giảm uPVC D114/60","uPVC reducing tee D114/60","Pc",7],
+      ["MEP-II-52","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D76/60 uPVC T","តេបង្រួម uPVC D76/60","Tê giảm uPVC D76/60","uPVC reducing tee D76/60","Pc",9],
+      ["MEP-II-53","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 uPVC Y","តំណ Y uPVC D60","Y uPVC D60","uPVC Y-branch D60","Pc",5],
+      ["MEP-II-54","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114 uPVC Y","តំណ Y uPVC D114","Y uPVC D114","uPVC Y-branch D114","Pc",14],
+      ["MEP-II-55","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114/90 uPVC Y","តំណ Y បង្រួម uPVC D114/90","Y giảm uPVC D114/90","uPVC reducing Y-branch D114/90","Pc",1],
+      ["MEP-II-56","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114/60 uPVC Y","តំណ Y បង្រួម uPVC D114/60","Y giảm uPVC D114/60","uPVC reducing Y-branch D114/60","Pc",12],
+      ["MEP-II-57","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D90/60 uPVC Y","តំណ Y បង្រួម uPVC D90/60","Y giảm uPVC D90/60","uPVC reducing Y-branch D90/60","Pc",3],
+      ["MEP-II-58","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D76/60 uPVC Y","តំណ Y បង្រួម uPVC D76/60","Y giảm uPVC D76/60","uPVC reducing Y-branch D76/60","Pc",8],
+      ["MEP-II-59","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60/42 uPVC Y","តំណ Y បង្រួម uPVC D60/42","Y giảm uPVC D60/42","uPVC reducing Y-branch D60/42","Pc",12],
+      ["MEP-II-60","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114 clean out","គម្របសម្អាតទុយោ D114","Nắp thông tắc D114","D114 drainage clean-out access","Pc",7],
+      ["MEP-II-61","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 clean out","គម្របសម្អាតទុយោ D60","Nắp thông tắc D60","D60 drainage clean-out access","Pc",7],
+      ["MEP-II-62","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 siphon","ស៊ីផុងការពារក្លិន D60","Con thỏ chống hôi D60","D60 odor trap siphon","Pc",17],
+      ["MEP-II-63","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D76/60 uPVC reducer","សុងបង្រួម uPVC D76/60","Nối giảm uPVC D76/60","uPVC reducer D76/60","Pc",5],
+      ["MEP-II-64","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D90/60 uPVC reducer","សុងបង្រួម uPVC D90/60","Nối giảm uPVC D90/60","uPVC reducer D90/60","Pc",1],
+      ["MEP-II-65","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114/76 uPVC reducer","សុងបង្រួម uPVC D114/76","Nối giảm uPVC D114/76","uPVC reducer D114/76","Pc",1],
+      ["MEP-II-66","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D114/60 uPVC reducer","សុងបង្រួម uPVC D114/60","Nối giảm uPVC D114/60","uPVC reducer D114/60","Pc",4],
+      ["MEP-II-67","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 Floor drain","រន្ធបង្ហូរទឹកបាត D60","Phễu thu sàn D60","Stainless/uPVC D60 floor drain","Pc",13],
+      ["MEP-II-68","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D76 Trash guard ball","សំណាញ់ការពារសំរាម D76","Cầu chắn rác D76","Roof/terrace D76 trash guard dome","Pc",4],
+      ["MEP-II-69","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 Trash guard ball","សំណាញ់ការពារសំរាម D60","Cầu chắn rác D60","Roof/terrace D60 trash guard dome","Pc",1],
+      ["MEP-II-70","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","D60 Balcony drain","រន្ធបង្ហូរទឹករានហាល D60","Phễu thu nước ban công D60","D60 balcony drainage outlet","Pc",16],
+      ["MEP-II-71","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Water closet (WC)","បង្គន់អនាម័យ (WC)","Bồn cầu vệ sinh (WC)","Complete ceramic WC sets across all floors","Set",15],
+      ["MEP-II-72","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Men's urinal","កន្លែងនោមបុរស","Bồn tiểu nam","Wall-mounted ceramic urinal","Set",3],
+      ["MEP-II-73","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Lavatory","ឡាបូលាងដៃ","Chậu rửa mặt Lavabo","Ceramic washbasin","Set",14],
+      ["MEP-II-74","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Faucet (Lavatory)","ក្បាលរ៉ូប៊ីណេឡាបូលាងដៃ","Vòi rửa Lavabo","Chrome basin faucet","Set",14],
+      ["MEP-II-75","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","P-trap","បំពង់បង្ហូរទឹកក្រោមឡាបូ (P-trap)","Ống xả chữ P (P-trap)","Lavatory P-trap","Set",14],
+      ["MEP-II-76","Part A: MEP","Water Supply & Sanitary","2nd Floor / Canteen","Kitchen faucet","ក្បាលរ៉ូប៊ីណេលាងចានផ្ទះបាយ","Vòi rửa chén bếp","Canteen pantry sink faucet","Set",1],
+      ["MEP-II-77","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Hand dryer","ម៉ាស៊ីនសម្ងួតដៃស្វ័យប្រវត្តិ","Máy sấy tay tự động","Electric restroom hand dryer","Pc",7],
+      ["MEP-II-78","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","WC's sprayer","ក្បាលបាញ់ទឹកបង្គន់","Vòi xịt vệ sinh","Hand-held bidet sprayer set","Pc",15],
+      ["MEP-II-79","Part A: MEP","Water Supply & Sanitary","Exterior / Roof / All Floors","Mirror","កញ្ចក់ឆ្លុះបន្ទប់ទឹក","Gương soi nhà vệ sinh","Wall-mounted restroom mirror","Pc",14],
+      ["MEP-II-80","Part A: MEP","Water Supply & Sanitary","2nd Floor / Canteen","Kitchen sink","ឡាបូលាងចានផ្ទះបាយ","Chậu rửa chén inox","Stainless steel canteen sink","Set",1],
+
+      // PART A — III. AIR CONDITIONER SYSTEM (10 Items)
+      ["MEP-III-01","Part A: MEP","Air Conditioner System","Ground Floor","36000 BTU wall-mounted AC","ម៉ាស៊ីនត្រជាក់ជាប់ជញ្ជាំង 36,000 BTU","Máy lạnh treo tường 36.000 BTU","Indoor + outdoor unit (Main banking hall)","Set",2],
+      ["MEP-III-02","Part A: MEP","Air Conditioner System","Ground Floor","Materials and labor cost for 36000 BTU wall-mounted AC","សម្ភារៈ និងពលកម្មដំឡើងម៉ាស៊ីនត្រជាក់ 36,000 BTU","Vật tư & nhân công lắp đặt máy lạnh 36.000 BTU","Copper pipe, insulation, drain, bracket","Set",2],
+      ["MEP-III-03","Part A: MEP","Air Conditioner System","Exterior / Roof / All Floors","9000 BTU wall-mounted AC","ម៉ាស៊ីនត្រជាក់ជាប់ជញ្ជាំង 9,000 BTU","Máy lạnh treo tường 9.000 BTU","Small office / security / server rooms","Set",3],
+      ["MEP-III-04","Part A: MEP","Air Conditioner System","Exterior / Roof / All Floors","Materials and labor cost for 9000 BTU wall-mounted AC","សម្ភារៈ និងពលកម្មដំឡើងម៉ាស៊ីនត្រជាក់ 9,000 BTU","Vật tư & nhân công lắp đặt máy lạnh 9.000 BTU","Copper pipe, insulation, drain, bracket","Set",3],
+      ["MEP-III-05","Part A: MEP","Air Conditioner System","Exterior / Roof / All Floors","12300 BTU wall-mounted AC","ម៉ាស៊ីនត្រជាក់ជាប់ជញ្ជាំង 12,300 BTU","Máy lạnh treo tường 12.300 BTU","Executive / Vice Director offices","Set",3],
+      ["MEP-III-06","Part A: MEP","Air Conditioner System","Exterior / Roof / All Floors","Materials and labor cost for 12300 BTU wall-mounted AC","សម្ភារៈ និងពលកម្មដំឡើងម៉ាស៊ីនត្រជាក់ 12,300 BTU","Vật tư & nhân công lắp đặt máy lạnh 12.300 BTU","Copper pipe, insulation, drain, bracket","Set",3],
+      ["MEP-III-07","Part A: MEP","Air Conditioner System","Exterior / Roof / All Floors","18000 BTU wall-mounted AC","ម៉ាស៊ីនត្រជាក់ជាប់ជញ្ជាំង 18,000 BTU","Máy lạnh treo tường 18.000 BTU","General working areas & meeting room","Set",13],
+      ["MEP-III-08","Part A: MEP","Air Conditioner System","Exterior / Roof / All Floors","Materials and labor cost for 18000 BTU wall-mounted AC","សម្ភារៈ និងពលកម្មដំឡើងម៉ាស៊ីនត្រជាក់ 18,000 BTU","Vật tư & nhân công lắp đặt máy lạnh 18.000 BTU","Copper pipe, insulation, drain, bracket","Set",13],
+      ["MEP-III-09","Part A: MEP","Air Conditioner System","1st Floor","22000 BTU wall-mounted AC","ម៉ាស៊ីនត្រជាក់ជាប់ជញ្ជាំង 22,000 BTU","Máy lạnh treo tường 22.000 BTU","High-capacity room unit","Set",1],
+      ["MEP-III-10","Part A: MEP","Air Conditioner System","1st Floor","Materials and labor cost for 22000 BTU wall-mounted AC","សម្ភារៈ និងពលកម្មដំឡើងម៉ាស៊ីនត្រជាក់ 22,000 BTU","Vật tư & nhân công lắp đặt máy lạnh 22.000 BTU","Copper pipe, insulation, drain, bracket","Set",1],
+
+      // PART A — IV. FIRE ALARM SYSTEM (14 Items)
+      ["MEP-IV-01","Part A: MEP","Fire Alarm System","Ground Floor","6-zone fire alarm control panel","ទូបញ្ជាប្រព័ន្ធប្រកាសអាសន្នអគ្គិភ័យ ៦ តំបន់","Tủ trung tâm báo cháy 6 kênh","Main fire alarm control panel with backup battery","Set",1],
+      ["MEP-IV-02","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","Smoke detector","ឧបករណ៍ចាប់ផ្សែង","Đầu báo khói quang học","Ceiling photoelectric smoke detectors","Set",22],
+      ["MEP-IV-03","Part A: MEP","Fire Alarm System","2nd Floor / Canteen","Heat Detector","ឧបករណ៍ចាប់កម្ដៅ","Đầu báo nhiệt gia tăng","Canteen/generator room heat detectors","Set",3],
+      ["MEP-IV-04","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","End of line resistor","រេស៊ីស្តង់ចុងខ្សែ (EOL)","Điện trở cuối tuyến (EOL)","Zone supervision resistors","Set",6],
+      ["MEP-IV-05","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","Fire alarm indicating lamp","ភ្លើងសញ្ញាបង្ហាញទីតាំងអគ្គិភ័យ","Đèn báo vị trí cháy","Zone indicator lamps","Set",15],
+      ["MEP-IV-06","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","Emergency Stop switch","ប៊ូតុងចុចប្រកាសអាសន្ន","Nút nhấn khẩn cấp báo cháy","Manual break-glass alarm stations","Set",4],
+      ["MEP-IV-07","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","Fire Alarm","កណ្ដឹងប្រកាសអាសន្នអគ្គិភ័យ","Chuông báo cháy","Audible fire alarm bells","Set",4],
+      ["MEP-IV-08","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","Alarm light","ភ្លើងភ្លឹបភ្លែតប្រកាសអាសន្ន","Đèn chớp báo cháy","Visual alarm strobe lights","Set",4],
+      ["MEP-IV-09","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","Fire Alarm Combined Unit","ឈុតកណ្ដឹង និងភ្លើងសញ្ញាអគ្គិភ័យរួម","Tổ hợp chuông đèn nút nhấn báo cháy","Combined bell/strobe/call unit","Set",4],
+      ["MEP-IV-10","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","8kg ABC powder fire ball","បាល់ពន្លត់អគ្គិភ័យម្សៅ ABC 8kg","Bóng chữa cháy bột ABC 8kg","Auto-activating 8kg ABC fire ball","Set",1],
+      ["MEP-IV-11","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","SP16 rigid PVC conduit","ទុយោរឹង SP16 សម្រាប់ប្រព័ន្ធអគ្គិភ័យ","Ống cứng PVC SP16 báo cháy","Fire alarm signal rigid conduit","m",285.2],
+      ["MEP-IV-12","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","SP16 flexible PVC conduit","ទុយោទន់ SP16 សម្រាប់ប្រព័ន្ធអគ្គិភ័យ","Ống ruột gà PVC SP16","Flexible detector drops","m",27.5],
+      ["MEP-IV-13","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","Accessories: Straight connector, T-box, Ceiling junction box, Rectangle in-wall electric box","គ្រឿងតំណទុយោ និងប្រអប់តភ្ជាប់ប្រព័ន្ធអគ្គិភ័យ","Phụ kiện ống & hộp nối báo cháy","Straight connector, T-box, ceiling junction box, wall box","Set",1],
+      ["MEP-IV-14","Part A: MEP","Fire Alarm System","Exterior / Roof / All Floors","2x1.0mm2 Fire Alarm Signal Cable","ខ្សែសញ្ញាប្រកាសអាសន្នអគ្គិភ័យ 2x1.0mm2","Cáp tín hiệu báo cháy 2x1.0mm2","Shielded fire alarm loop cable","m",356.5],
+
+      // PART A — V. EXTRA LOW VOLTAGE SYSTEM (ELV) (18 Items)
+      ["MEP-V-01","Part A: MEP","Extra Low Voltage (ELV)","1st Floor","Powder-coated Cable tray 100x100mm","ស្ពានខ្សែភ្លើង 100x100mm","Máng cáp sơn tĩnh điện 100x100mm","ELV server room cable tray","m",13],
+      ["MEP-V-02","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Powder-coated Cable Trunking 100x100mm","ទុយោជ្រុង 100x100mm","Máng cáp hộp 100x100mm","ELV riser/corridor trunking","m",55],
+      ["MEP-V-03","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Accessories of cable trunking (ELV)","សម្ភារៈបន្ទាប់បន្សំទុយោជ្រុង ELV","Phụ kiện máng cáp điện nhẹ","Brackets, bends, couplers","Set",1],
+      ["MEP-V-04","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Network Cable CAT 6e","ខ្សែបណ្តាញ Network CAT 6e","Cáp mạng CAT 6e","Structured LAN & CCTV cabling","m",963.2],
+      ["MEP-V-05","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Audio Cable 301-FRS015-E01P-3SG5","ខ្សែសំឡេង PA 301-FRS015-E01P-3SG5","Cáp âm thanh 301-FRS015-E01P-3SG5","Public address / paging audio cable","m",233],
+      ["MEP-V-06","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Cable 2x1C-1.5mm2","ខ្សែកាប 2x1C-1.5mm2","Cáp 2x1C-1.5mm2","CCTV / ELV auxiliary power cable","m",466],
+      ["MEP-V-07","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Install D20 PVC conduit (hidden - ELV)","ទុយោ PVC D20 បង្កប់ជញ្ជាំង (ELV)","Ống luồn dây PVC D20 âm tường (ELV)","Concealed ELV data conduit","m",166.22],
+      ["MEP-V-08","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Install D20 PVC conduit (exposed - ELV)","ទុយោ PVC D20 លើពិដាន (ELV)","Ống luồn dây PVC D20 nổi (ELV)","Ceiling ELV data conduit","m",664.88],
+      ["MEP-V-09","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Electrical pipe (ELV)","ឈុតទុយោប្រព័ន្ធ ELV","Bộ ống luồn điện nhẹ","Riser sleeves & fittings","Set",1],
+      ["MEP-V-10","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Accessories: hangers, brackets","ជើងទម្រ និងតង្កៀប ELV","Phụ kiện: Giá đỡ, kẹp treo","Support hangers and brackets","Set",1],
+      ["MEP-V-11","Part A: MEP","Extra Low Voltage (ELV)","1st Floor","Rack 42u cabinet","ទូ Rack 42U សម្រាប់ម៉ាស៊ីនមេ","Tủ mạng Rack 42U","42U floor-standing network rack","Set",1],
+      ["MEP-V-12","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Network socket + telephone","ព្រី Network + ទូរស័ព្ទ","Ổ cắm mạng + điện thoại","Workstation RJ45 + RJ11 faceplate","Pc",33],
+      ["MEP-V-13","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","TV socket","ព្រីទូរទស្សន៍","Ổ cắm truyền hình TV","Wall TV outlet","Pc",5],
+      ["MEP-V-14","Part A: MEP","Extra Low Voltage (ELV)","1st Floor","Network socket + HDMI","ព្រី Network + HDMI","Ổ cắm mạng + HDMI","Meeting room AV/data faceplate","Pc",1],
+      ["MEP-V-15","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Network socket (single)","ព្រី Network ទោល","Ổ cắm mạng đơn","Single RJ45 data outlet","Pc",5],
+      ["MEP-V-16","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Wall Camera","កាមេរ៉ាសុវត្ថិភាពជាប់ជញ្ជាំង","Camera giám sát gắn tường","Bullet/wall IP security camera","Set",12],
+      ["MEP-V-17","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Ceiling Camera Dome","កាមេរ៉ាសុវត្ថិភាពលើពិដាន","Camera giám sát ốp trần (Dome)","Indoor dome IP security camera","Set",21],
+      ["MEP-V-18","Part A: MEP","Extra Low Voltage (ELV)","Exterior / Roof / All Floors","Router Wifi","ឧបករណ៍បញ្ចេញសេវា Wi-Fi","Bộ phát sóng Wi-Fi","Branch wireless access points","Set",7],
+
+      // PART A — VI & VII. STANDBY GENERATOR & EDC GRID SUPPLY (5 Items)
+      ["MEP-VI-01","Part A: MEP","Standby Generator & EDC","Exterior / Roof / All Floors","60kVA standby generator with soundproofing and accessories","ម៉ាស៊ីនភ្លើងបម្រុង 60kVA ប្រភេទស្ងាត់","Máy phát điện dự phòng 60kVA cách âm","Model: CU66D5 | Engine: Dongfeng Cummins / 4BTA3.9G2","Set",1],
+      ["MEP-VI-02","Part A: MEP","Standby Generator & EDC","Exterior / Roof / All Floors","Install D90 stainless steel chimney with insulation","បំពង់ផ្សែងអ៊ីណុក D90 មានអ៊ីសូឡង់ការពារកម្ដៅ","Ống khói inox D90 bọc bảo ôn cách nhiệt","D90 insulated exhaust flue","Set",1],
+      ["MEP-VI-03","Part A: MEP","Standby Generator & EDC","Exterior / Roof / All Floors","Install sound absorbers","ប្រព័ន្ធកាត់បន្ថយសំឡេងម៉ាស៊ីនភ្លើង","Hệ thống tiêu âm máy phát điện","Synch with the machine, noise level 70 dB(A)","Set",1],
+      ["MEP-VI-04","Part A: MEP","Standby Generator & EDC","Ground Floor","ATS 3P 125A switch cabinet","ទូប្តូរភ្លើងស្វ័យប្រវត្តិ ATS 3P 125A","Tủ chuyển nguồn tự động ATS 3P 125A","3-Pole 125A ATS switch cabinet","Pc",1],
+      ["MEP-VII-01","Part A: MEP","Standby Generator & EDC","Ground Floor","Installing electric source 3 phases x 100Ampe from EDC","ការតភ្ជាប់ប្រភពភ្លើងរដ្ឋ EDC 3-Phase x 100A","Đấu nối nguồn điện lưới EDC 3 pha x 100A","3 phases x 100A (not including deposit for EDC)","Set",1],
+
+      // PART B — I. LOGO & SIGNAGE (7 Items)
+      ["FUR-I-01","Part B: Furniture & Signage","Logo Signage","Exterior / Roof / All Floors","Main faced Top Logo","ឡូហ្គោធំខាងមុខអគារ (ប្រវែង ៦ ម៉ែត្រ)","Logo mặt tiền chính trên cao (dài 6m)","6m long transparent Acrylic with Stainless steel frame, LED Light","Set",1],
+      ["FUR-I-02","Part B: Furniture & Signage","Logo Signage","Ground Floor","Interior Logo at Transaction Area","ឡូហ្គោខាងក្នុងកន្លែងប្រតិបត្តិការ (៥ ម៉ែត្រ)","Logo nội thất khu vực giao dịch (dài 5m)","5m long Acrylic with Stainless steel frame, LED Light","Set",1],
+      ["FUR-I-03","Part B: Furniture & Signage","Logo Signage","Exterior / Roof / All Floors","Interior Logo","ឡូហ្គោខាងក្នុងតាមជាន់ (ប្រវែង ៣ ម៉ែត្រ)","Logo nội thất các tầng (dài 3m)","3m long Acrylic with Stainless steel frame, LED Light","Set",5],
+      ["FUR-I-04","Part B: Furniture & Signage","Logo Signage","Exterior / Roof / All Floors","BIDC Logo on stone signage","ឡូហ្គោ BIDC លើផ្ទាំងថ្មខាងមុខ","Logo BIDC trên bệ đá mặt tiền","Stainless steel letter with LED Light, size W3.2m","Set",1],
+      ["FUR-I-05","Part B: Furniture & Signage","Logo Signage","Exterior / Roof / All Floors","Light box Signage","ប្រអប់ភ្លើងស្លាកសញ្ញាធំ (13.45m x 1.4m)","Bảng hiệu hộp đèn chính (13.45m x 1.4m)","Aluminium Frame with LED light, UV printed 3M PVC covering, size W13.45m x H1.4m","m2",18.83],
+      ["FUR-I-06","Part B: Furniture & Signage","Logo Signage","Ground Floor","Light box Signage for ATM","ប្រអប់ភ្លើងស្លាកសញ្ញាទូ ATM (3m x 0.8m)","Bảng hiệu hộp đèn khu vực ATM (3m x 0.8m)","Aluminium Frame with light, UV printed 3M PVC covering, size W3m x H0.8m","m2",2.4],
+      ["FUR-I-07","Part B: Furniture & Signage","Logo Signage","Ground Floor","Interior decor for ATM booth","ការតុបតែងខាងក្នុងបញ្ជរទូ ATM","Trang trí nội thất buồng ATM","Alucobone with steel frame and Acrylic letter","Set",1],
+
+      // PART B — II. GROUND FLOOR FURNITURE (30 Items)
+      ["FUR-II-01","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Teller counter","បញ្ជរប្រតិបត្តិការ (ប្រវែង ៧.៣ ម៉ែត្រ)","Quầy giao dịch viên (dài 7,3m)","MFC with Marble top (7.3m)","m",7.3],
+      ["FUR-II-02","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Teller chair","កៅអីបុគ្គលិកបញ្ជរប្រតិបត្តិការ","Ghế giao dịch viên","Rotating Steel leg and foam covering","Set",6],
+      ["FUR-II-03","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Transaction chair","កៅអីអតិថិជនមុខបញ្ជរ","Ghế khách hàng tại quầy giao dịch","Customer transaction chair","Set",5],
+      ["FUR-II-04","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Supervisor table - L shaped","តុប្រធានផ្នែកប្រតិបត្តិការ (រាងអក្សរ L)","Bàn kiểm soát viên (chữ L)","MFC and steel | W700*L1400*H750mm","Set",2],
+      ["FUR-II-05","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Supervisor chair (Ground Floor)","កៅអីប្រធានផ្នែកប្រតិបត្តិការ","Ghế kiểm soát viên","Rotating Steel leg and foam covering","Set",2],
+      ["FUR-II-06","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Staff table (Ground Floor)","តុបុគ្គលិកជាន់ផ្ទាល់ដី","Bàn nhân viên tầng trệt","Powder-coated steel legs, MFC top | W600*L1200*H750mm","Set",1],
+      ["FUR-II-07","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Counting table","តុរាប់ប្រាក់","Bàn kiểm đếm tiền","Steel frame with Marble top | W600*L1400*H750mm","Set",1],
+      ["FUR-II-08","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Document cabinet (Ground Floor)","ទូឯកសារ (ជាន់ផ្ទាល់ដី)","Tủ hồ sơ (Tầng trệt)","MFC and 5mm TKN tempered glass door | W450*L1200*H2000mm","Set",3],
+      ["FUR-II-09","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Customer table set","ឈុតតុពិគ្រោះយោបល់អតិថិជន (តុ ១ កៅអី ២)","Bộ bàn tư vấn khách hàng (1 bàn + 2 ghế)","Customer's table with 2 chairs, timber and tempered glass | D800*H750mm","Set",1],
+      ["FUR-II-10","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Customer bench","កៅអីវែងអតិថិជនរង់ចាំ (៤ កន្លែងអង្គុយ)","Băng ghế chờ khách hàng (4 chỗ)","4 seat stainless steel bench | L2400mm","Set",2],
+      ["FUR-II-11","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Customer's experience counter","បញ្ជរបទពិសោធន៍សេវាឌីជីថលអតិថិជន","Quầy trải nghiệm khách hàng","MFC / steel and marble | D800*H750mm","Set",1],
+      ["FUR-II-12","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Reception table","តុទទួលភ្ញៀវ","Bàn lễ tân","MFC with steel frame and tempered glass top | W600*L1200*H750mm","Set",1],
+      ["FUR-II-13","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Reception chair","កៅអីបុគ្គលិកទទួលភ្ញៀវ","Ghế lễ tân","Rotating Steel leg and foam covering","Set",1],
+      ["FUR-II-14","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Brochure table","តុដាក់ខិត្តប័ណ្ណព័ត៌មាន","Kệ/bàn để tài liệu quảng cáo","MFC with steel frame | W450*L4455*H900mm","Set",1],
+      ["FUR-II-15","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Wall decor for transaction area","ការតុបតែងជញ្ជាំងកន្លែងប្រតិបត្តិការ","Ốp vách trang trí khu vực giao dịch","MFC Veneer and stainless steel Groove with LED","Set",1],
+      ["FUR-II-16","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Simili sofa (VIP)","សាឡុងស្បែក Simili បន្ទប់ VIP","Ghế sofa Simili phòng VIP","Simili sofa, timber frame and D40 Foam | W945*L2400*H450mm","Set",1],
+      ["FUR-II-17","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Coffee table (VIP)","តុកាហ្វេបន្ទប់ VIP","Bàn trà phòng VIP","Timber frame and tempered glass top | W600*L1000*H400mm","Set",1],
+      ["FUR-II-18","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Arm chair (VIP)","កៅអីសាឡុងទោលបន្ទប់ VIP","Ghế bành đơn phòng VIP","Timber frame and D40 Foam | W945*L900*H450mm","Set",2],
+      ["FUR-II-19","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Decoration cabinet (VIP)","ទូតុបតែងបន្ទប់ VIP","Tủ trang trí phòng VIP","Table with marble top | W450*L1400*H900mm","Set",1],
+      ["FUR-II-20","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Vice Director table (Room 1)","តុធ្វើការអនុប្រធានសាខា ១","Bàn Phó Giám đốc 1","MFC with steel frame | W700*L1600*H750mm","Set",1],
+      ["FUR-II-21","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Vice Director chair (Room 1)","កៅអីអនុប្រធានសាខា ១","Ghế Phó Giám đốc 1","Rotating Steel leg and foam covering","Set",1],
+      ["FUR-II-22","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Simili sofa (Vice Director Room 1)","សាឡុងបន្ទប់អនុប្រធានសាខា ១","Ghế sofa phòng Phó Giám đốc 1","Simili sofa, timber frame and D40 Foam | W945*L2200*H450mm","Set",1],
+      ["FUR-II-23","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Coffee table (Vice Director Room 1)","តុកាហ្វេបន្ទប់អនុប្រធានសាខា ១","Bàn trà phòng Phó Giám đốc 1","Timber frame and tempered glass top | W600*L1000*H400mm","Set",1],
+      ["FUR-II-24","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Arm chair (Vice Director Room 1)","កៅអីសាឡុងទោលបន្ទប់អនុប្រធាន ១","Ghế đơn phòng Phó Giám đốc 1","Timber frame and D40 Foam | W945*L900*H450mm","Set",2],
+      ["FUR-II-25","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Decor cabinet (Vice Director Room 1)","ទូឯកសារតុបតែងបន្ទប់អនុប្រធាន ១","Tủ trang trí phòng Phó Giám đốc 1","MFC and 5mm TKN tempered glass | W450*L4000*H2000mm","Set",1],
+      ["FUR-II-26","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Curtain (Ground Floor)","វាំងននបង្អួច (ជាន់ផ្ទាល់ដី)","Rèm cửa sổ (Tầng trệt)","Taiwan Blind (70 m²)","m2",70],
+      ["FUR-II-27","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Direction sign / room board (Ground Floor)","ស្លាកបង្ហាញទិស និងឈ្មោះបន្ទប់ (ជាន់ផ្ទាល់ដី)","Biển chỉ dẫn / biển phòng (Tầng trệt)","UV printing board by stainless steel","Set",4],
+      ["FUR-II-28","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Poster frame (Ground Floor)","ស៊ុមដាក់ផ្ទាំងផ្សព្វផ្សាយ (ជាន់ផ្ទាល់ដី)","Khung poster (Tầng trệt)","Wall-mounted promotional frame","Set",6],
+      ["FUR-II-29","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Interior tree (Ground Floor)","ផើងផ្កាតុបតែងខាងក្នុង (ជាន់ផ្ទាល់ដី)","Chậu cây xanh nội thất (Tầng trệt)","Decorated interior Plant Pot","Set",3],
+      ["FUR-II-30","Part B: Furniture & Signage","Ground Floor Furniture","Ground Floor","Picture frame (Ground Floor)","ផ្ទាំងគំនូរតុបតែង (ជាន់ផ្ទាល់ដី)","Tranh canvas treo tường (Tầng trệt)","Canvas artwork","Set",3],
+
+      // PART B — III. MEZZANINE FLOOR FURNITURE (17 Items)
+      ["FUR-III-01","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Supervisor Table L-shaped (Mezzanine)","តុប្រធានផ្នែក (ជាន់ឡៅតឿ)","Bàn kiểm soát viên chữ L (Tầng lửng)","MFC with steel frame | W700*L1400*H750mm","Set",1],
+      ["FUR-III-02","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Supervisor Chair (Mezzanine)","កៅអីប្រធានផ្នែក (ជាន់ឡៅតឿ)","Ghế kiểm soát viên (Tầng lửng)","Rotating Steel leg and foam covering","Set",1],
+      ["FUR-III-03","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Staff table (Mezzanine)","តុបុគ្គលិក (ជាន់ឡៅតឿ)","Bàn nhân viên (Tầng lửng)","MFC with steel frame | W600*L1200*H750mm","Set",6],
+      ["FUR-III-04","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Staff chair (Mezzanine)","កៅអីបុគ្គលិក (ជាន់ឡៅតឿ)","Ghế nhân viên (Tầng lửng)","Rotating Steel leg and foam covering","Set",6],
+      ["FUR-III-05","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Document cabinet (Mezzanine)","ទូឯកសារខ្ពស់ (ជាន់ឡៅតឿ)","Tủ hồ sơ cao (Tầng lửng)","MFC and 5mm TKN tempered glass door | W450*L1200*H2000mm","Set",5],
+      ["FUR-III-06","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Low Document cabinet (Mezzanine)","ទូឯកសារទាប (ជាន់ឡៅតឿ)","Tủ hồ sơ thấp (Tầng lửng)","MFC | W450*L1200*H1200mm","Set",2],
+      ["FUR-III-07","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Vice Director table (Room 2)","តុធ្វើការអនុប្រធានសាខា ២","Bàn Phó Giám đốc 2","MFC with steel frame | W700*L1600*H750mm","Set",1],
+      ["FUR-III-08","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Vice Director chair (Room 2)","កៅអីអនុប្រធានសាខា ២","Ghế Phó Giám đốc 2","Rotating Steel leg and foam covering","Set",1],
+      ["FUR-III-09","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Simili sofa (Vice Director Room 2)","សាឡុងបន្ទប់អនុប្រធានសាខា ២","Ghế sofa phòng Phó Giám đốc 2","Simili sofa, timber frame and D40 Foam | W945*L2200*H450mm","Set",1],
+      ["FUR-III-10","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Coffee table (Vice Director Room 2)","តុកាហ្វេបន្ទប់អនុប្រធានសាខា ២","Bàn trà phòng Phó Giám đốc 2","Timber frame and tempered glass top | W600*L1000*H400mm","Set",1],
+      ["FUR-III-11","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Arm chair (Vice Director Room 2)","កៅអីសាឡុងទោលបន្ទប់អនុប្រធាន ២","Ghế đơn phòng Phó Giám đốc 2","Timber frame and D40 Foam | W945*L900*H450mm","Set",2],
+      ["FUR-III-12","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Decor cabinet (Vice Director Room 2)","ទូឯកសារតុបតែងបន្ទប់អនុប្រធាន ២","Tủ trang trí phòng Phó Giám đốc 2","MFC and 5mm TKN tempered glass | W450*L4000*H2000mm","Set",1],
+      ["FUR-III-13","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Curtain (Mezzanine)","វាំងននបង្អួច (ជាន់ឡៅតឿ)","Rèm cửa sổ (Tầng lửng)","Taiwan Blind","Set",40],
+      ["FUR-III-14","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Direction sign board (Mezzanine)","ស្លាកបង្ហាញទិស (ជាន់ឡៅតឿ)","Biển chỉ dẫn (Tầng lửng)","Inox with acrylic","Set",4],
+      ["FUR-III-15","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Poster frame (Mezzanine)","ស៊ុមផ្ទាំងផ្សព្វផ្សាយ (ជាន់ឡៅតឿ)","Khung poster (Tầng lửng)","Wall poster frame","Set",6],
+      ["FUR-III-16","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Interior garden tree (Mezzanine)","ដើមឈើតុបតែងខាងក្នុង (ជាន់ឡៅតឿ)","Cây xanh nội thất (Tầng lửng)","Indoor decorative plant","Set",3],
+      ["FUR-III-17","Part B: Furniture & Signage","Mezzanine Floor Furniture","Mezzanine","Picture frame (Mezzanine)","ផ្ទាំងគំនូរតុបតែង (ជាន់ឡៅតឿ)","Tranh canvas (Tầng lửng)","Canvas artwork","Set",3],
+
+      // PART B — IV. FIRST FLOOR FURNITURE (20 Items)
+      ["FUR-IV-01","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Supervisor Table L-shaped (1st Floor)","តុប្រធានផ្នែក (ជាន់ទី១)","Bàn kiểm soát viên chữ L (Lầu 1)","MFC with steel frame | W700*L1400*H750mm","Set",1],
+      ["FUR-IV-02","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Supervisor Chair (1st Floor)","កៅអីប្រធានផ្នែក (ជាន់ទី១)","Ghế kiểm soát viên (Lầu 1)","Rotating Steel leg and foam covering","Set",1],
+      ["FUR-IV-03","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Staff table (1st Floor)","តុបុគ្គលិក (ជាន់ទី១)","Bàn nhân viên (Lầu 1)","Powder-coated steel legs, MFC top | W600*L1200*H750mm","Set",10],
+      ["FUR-IV-04","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Staff chair (1st Floor)","កៅអីបុគ្គលិក (ជាន់ទី១)","Ghế nhân viên (Lầu 1)","Rotating Steel leg and foam covering","Set",10],
+      ["FUR-IV-05","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Document cabinet (1st Floor)","ទូឯកសារខ្ពស់ (ជាន់ទី១)","Tủ hồ sơ cao (Lầu 1)","MFC and 5mm TKN tempered glass door | W450*L1200*H2000mm","Set",5],
+      ["FUR-IV-06","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Low Document cabinet — Item 6 (1st Floor)","ទូឯកសារទាប ប្រភេទ A (ជាន់ទី១)","Tủ hồ sơ thấp Loại A (Lầu 1)","MFC | W450*L1200*H1200mm","Set",1],
+      ["FUR-IV-07","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Low Document cabinet — Item 7 (1st Floor)","ទូឯកសារទាប ប្រភេទ B (ជាន់ទី១)","Tủ hồ sơ thấp Loại B (Lầu 1)","MFC | W450*L1200*H1200mm","Set",4],
+      ["FUR-IV-08","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Meeting table","តុប្រជុំធំ (ប្រវែង ៦ ម៉ែត្រ)","Bàn họp lớn (dài 6m)","MFC with steel frame | W1400*L6000*H750mm","Set",1],
+      ["FUR-IV-09","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Meeting chair","កៅអីបន្ទប់ប្រជុំ","Ghế phòng họp","Rotating Steel leg and foam covering","Set",20],
+      ["FUR-IV-10","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Working table (Director room)","តុធ្វើការប្រធានសាខា","Bàn làm việc Giám đốc","MFC with steel frame | W900*L1200*H750mm","Set",1],
+      ["FUR-IV-11","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Chair (Director room)","កៅអីប្រធានសាខា","Ghế Giám đốc","Rotating Steel leg and foam covering","Set",1],
+      ["FUR-IV-12","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Simili sofa (Director room)","សាឡុងបន្ទប់ប្រធានសាខា","Ghế sofa phòng Giám đốc","Simili sofa, timber frame and D40 Foam | W945*L2400*H450mm","Set",1],
+      ["FUR-IV-13","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Coffee table (Director room)","តុកាហ្វេបន្ទប់ប្រធានសាខា","Bàn trà phòng Giám đốc","Timber frame and tempered glass top | W600*L1000*H400mm","Set",1],
+      ["FUR-IV-14","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Arm chair (Director room)","កៅអីសាឡុងទោលបន្ទប់ប្រធានសាខា","Ghế đơn phòng Giám đốc","Timber frame and D40 Foam","Set",2],
+      ["FUR-IV-15","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Decor cabinet (Director room)","ទូឯកសារតុបតែងបន្ទប់ប្រធានសាខា","Tủ trang trí phòng Giám đốc","MFC and 5mm TKN tempered glass | W450*L4000*H2000mm","Set",1],
+      ["FUR-IV-16","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Curtain (1st Floor)","វាំងននបង្អួច (ជាន់ទី១)","Rèm cửa sổ (Lầu 1)","Taiwan Blind","Set",40],
+      ["FUR-IV-17","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Direction sign board (1st Floor)","ស្លាកបង្ហាញទិស (ជាន់ទី១)","Biển chỉ dẫn (Lầu 1)","Inox with acrylic","Set",4],
+      ["FUR-IV-18","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Poster frame (1st Floor)","ស៊ុមផ្ទាំងផ្សព្វផ្សាយ (ជាន់ទី១)","Khung poster (Lầu 1)","Wall poster frame","Set",6],
+      ["FUR-IV-19","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Interior garden tree (1st Floor)","ដើមឈើតុបតែងខាងក្នុង (ជាន់ទី១)","Cây xanh nội thất (Lầu 1)","Indoor decorative plant","Set",3],
+      ["FUR-IV-20","Part B: Furniture & Signage","1st Floor Furniture","1st Floor","Picture frame (1st Floor)","ផ្ទាំងគំនូរតុបតែង (ជាន់ទី១)","Tranh canvas (Lầu 1)","Canvas artwork","Set",3],
+
+      // PART B — V. 2ND FLOOR / CANTEEN FURNITURE (7 Items)
+      ["FUR-V-01","Part B: Furniture & Signage","2nd Floor / Canteen Furniture","2nd Floor / Canteen","Pantry cabinet","ទូដាក់សម្ភារៈផ្ទះបាយ (ប្រវែង ៣.៨ ម៉ែត្រ)","Hệ tủ bếp căn-tin (dài 3,8m)","Plywood, marble top and accessories | W600*L3800*H800mm","m",3.8],
+      ["FUR-V-02","Part B: Furniture & Signage","2nd Floor / Canteen Furniture","2nd Floor / Canteen","Dining table","តុបាយអ៊ីណុក","Bàn ăn inox","Stainless steel tables","Set",4],
+      ["FUR-V-03","Part B: Furniture & Signage","2nd Floor / Canteen Furniture","2nd Floor / Canteen","Dining chair","កៅអីបាយអ៊ីណុក","Ghế ăn inox","Stainless steel chairs","Set",12],
+      ["FUR-V-04","Part B: Furniture & Signage","2nd Floor / Canteen Furniture","2nd Floor / Canteen","Curtain (2nd Floor / Canteen)","វាំងននបង្អួច (ជាន់ទី២)","Rèm cửa sổ (Lầu 2)","Taiwan Blind (70 m²)","m2",70],
+      ["FUR-V-05","Part B: Furniture & Signage","2nd Floor / Canteen Furniture","2nd Floor / Canteen","Direction sign board (2nd Floor)","ស្លាកបង្ហាញទិស (ជាន់ទី២)","Biển chỉ dẫn (Lầu 2)","Inox with acrylic","Set",3],
+      ["FUR-V-06","Part B: Furniture & Signage","2nd Floor / Canteen Furniture","2nd Floor / Canteen","Interior garden tree (2nd Floor)","ដើមឈើតុបតែងខាងក្នុង (ជាន់ទី២)","Cây xanh nội thất (Lầu 2)","Indoor decorative plant","Set",3],
+      ["FUR-V-07","Part B: Furniture & Signage","2nd Floor / Canteen Furniture","2nd Floor / Canteen","Picture frame (2nd Floor)","ផ្ទាំងគំនូរតុបតែង (ជាន់ទី២)","Tranh canvas (Lầu 2)","Canvas artwork","Set",3]
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. STATE MANAGEMENT, EMBEDDED CLOUD ENDPOINT & LOCAL PERSISTENCE
+    // -------------------------------------------------------------------------
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-3K062c3ppAVpGi4SJqZrAeTuUHekPsd2ZWVC31zlpW9O2zJKBUB8s4zbz4mtfF6I/exec';
+
+    const STORAGE_KEYS = {
+      ASSETS: 'bidc_sr_assets_v2',
+      LOGS: 'bidc_sr_logs_v2',
+      USERS: 'bidc_sr_users_v2',
+      SESSION: 'bidc_sr_session_v2',
+      LANG: 'bidc_sr_lang_v2',
+      GAS_URL: 'bidc_sr_gas_url_v2'
+    };
+
+    const DEFAULT_USERS = [
+      { username: 'navin.chhuk', fullName: 'Navin Chhuk (System Admin)', password: 'password123', role: 'Admin' },
+      { username: 'admin.bidc', fullName: 'Branch Admin (Admin Dept)', password: 'password123', role: 'Admin' },
+      { username: 'auditor.mep', fullName: 'MEP Field Inspector', password: 'password123', role: 'Auditor' },
+      { username: 'auditor.furn', fullName: 'Furniture & Signage Inspector', password: 'password123', role: 'Auditor' },
+      { username: 'viewer.mgmt', fullName: 'Executive Management (Read-Only)', password: 'password123', role: 'Viewer' }
+    ];
+
+    let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'en';
+    let currentUser = null;
+    let assets = [];
+    let auditLogs = [];
+    let users = [];
+    let activeAuditAssetId = null;
+    let currentModalPhotoBase64 = '';
+
+    function getActiveGasUrl() {
+      const stored = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+      return (stored && stored.trim()) ? stored.trim() : DEFAULT_APPS_SCRIPT_URL;
+    }
+
+    function initState() {
+      // Load Users (ensure navin.chhuk is always available if not deleted)
+      const savedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+      users = savedUsers ? JSON.parse(savedUsers) : [...DEFAULT_USERS];
+      if (!savedUsers) localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+
+      // Load Assets (all 252 items)
+      const savedAssets = localStorage.getItem(STORAGE_KEYS.ASSETS);
+      if (savedAssets) {
+        assets = JSON.parse(savedAssets);
+      } else {
+        assets = RAW_HANDOVER_ITEMS.map(item => ({
+          id: item[0],
+          part: item[1],
+          system: item[2],
+          floor: item[3],
+          name_en: item[4],
+          name_kh: item[5],
+          name_vi: item[6],
+          specs: item[7],
+          unit: item[8],
+          contractQty: item[9],
+          verifiedQty: item[9],
+          status: 'Pending', // Pending | Pass | Minor Snag | Missing
+          notes: '',
+          auditor: '',
+          lastAuditDate: '',
+          photoData: '',
+          photoUrl: ''
+        }));
+        saveAssets();
+      }
+
+      // Load Logs
+      const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+      auditLogs = savedLogs ? JSON.parse(savedLogs) : [];
+
+      // Always default to your embedded Google Apps Script URL
+      const activeGasUrl = getActiveGasUrl();
+      if (!localStorage.getItem(STORAGE_KEYS.GAS_URL)) {
+        localStorage.setItem(STORAGE_KEYS.GAS_URL, DEFAULT_APPS_SCRIPT_URL);
+      }
+      document.getElementById('gasUrlInput').value = activeGasUrl;
+      updateSyncStatusBadge('Connected to Google Cloud', 'online');
+
+      // Populate Apps Script code block
+      document.getElementById('appsScriptCodeBlock').textContent = getAppsScriptTemplate();
+
+      // Apply language & render login directory
+      setLanguage(currentLang);
+      renderRegisteredUsersPreview();
+
+      // Check existing session
+      const savedSession = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+      if (savedSession) {
+        currentUser = JSON.parse(savedSession);
+        enterWorkspace();
+      }
+
+      // Auto-pull latest shared state from your Google Apps Script backend
+      pullFromGoogleSheets(false);
+    }
+
+    function saveAssets() {
+      localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(auditLogs));
+    }
+
+    function saveUsers() {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. AUTHENTICATION & ROLE-BASED PERMISSIONS
+    // -------------------------------------------------------------------------
+    function renderRegisteredUsersPreview() {
+      const container = document.getElementById('registeredUsersPreview');
+      container.innerHTML = users.map(u => {
+        const badgeColor = u.role === 'Admin' ? 'bg-purple-100 text-purple-800' :
+                           u.role === 'Auditor' ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700';
+        return `
+          <div onclick="document.getElementById('loginUsername').value='${u.username}'; document.getElementById('loginPassword').focus();"
+               class="cursor-pointer flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-bidc-light border border-slate-200 transition text-xs">
+            <div>
+              <span class="font-bold text-slate-800">${u.username}</span>
+              <span class="text-slate-400 ml-1.5 hidden sm:inline">• ${u.fullName}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeColor}">${u.role}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const uname = document.getElementById('loginUsername').value.trim();
+      const pwd = document.getElementById('loginPassword').value;
+      const found = users.find(u => u.username.toLowerCase() === uname.toLowerCase() && u.password === pwd);
+
+      const errEl = document.getElementById('loginError');
+      if (!found) {
+        errEl.textContent = 'Invalid username or password. (Default password for demo accounts: password123)';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      currentUser = found;
+      sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+      enterWorkspace();
+      showToast(`Welcome, ${currentUser.fullName} (${currentUser.role})`, 'success');
+      pullFromGoogleSheets(false);
+    }
+
+    function logout() {
+      currentUser = null;
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function enterWorkspace() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      document.getElementById('currentUserName').textContent = currentUser.fullName;
+      document.getElementById('currentUserRole').textContent = currentUser.role;
+
+      // Role permissions enforcement
+      const isAdmin = currentUser.role === 'Admin';
+      const tabUsers = document.getElementById('tab-users');
+      const btnBulkPass = document.getElementById('btnBulkPassFiltered');
+      const btnSaveGas = document.getElementById('btnSaveGasUrl');
+
+      if (isAdmin) {
+        tabUsers.classList.remove('hidden');
+        btnBulkPass.classList.remove('hidden');
+        btnSaveGas.disabled = false;
+      } else {
+        tabUsers.classList.add('hidden');
+        btnBulkPass.classList.add('hidden');
+        btnSaveGas.disabled = true;
+        btnSaveGas.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+
+      refreshAllViews();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. LANGUAGE & NAVIGATION TABS
+    // -------------------------------------------------------------------------
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(STORAGE_KEYS.LANG, lang);
+
+      // Update active button styles
+      ['en', 'kh', 'vi'].forEach(code => {
+        document.querySelectorAll(`.lang-btn-${code}`).forEach(btn => {
+          if (code === lang) {
+            btn.classList.add('bg-bidc-gold', 'text-slate-950');
+            btn.classList.remove('text-slate-300', 'hover:text-white');
+          } else {
+            btn.classList.remove('bg-bidc-gold', 'text-slate-950');
+            btn.classList.add('text-slate-300', 'hover:text-white');
+          }
+        });
+      });
+
+      // Translate static UI labels
+      const dict = I18N[lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      if (assets.length) refreshAllViews();
+    }
+
+    function getLocalizedAssetName(asset) {
+      if (currentLang === 'kh') return asset.name_kh || asset.name_en;
+      if (currentLang === 'vi') return asset.name_vi || asset.name_en;
+      return asset.name_en;
+    }
+
+    function switchTab(tabName) {
+      const views = ['inventory', 'snags', 'logs', 'sync', 'users'];
+      views.forEach(v => {
+        const viewEl = document.getElementById(`view-${v}`);
+        const tabEl = document.getElementById(`tab-${v}`);
+        if (!viewEl || !tabEl) return;
+
+        if (v === tabName) {
+          viewEl.classList.remove('hidden');
+          tabEl.classList.add('bg-white', 'text-bidc-navy', 'shadow');
+          tabEl.classList.remove('text-slate-200', 'hover:bg-white/10');
+        } else {
+          viewEl.classList.add('hidden');
+          tabEl.classList.remove('bg-white', 'text-bidc-navy', 'shadow');
+          tabEl.classList.add('text-slate-200', 'hover:bg-white/10');
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. KPI METRICS & RENDERING VIEWS
+    // -------------------------------------------------------------------------
+    function refreshAllViews() {
+      updateKPIs();
+      renderAssetTable();
+      renderSnagList();
+      renderAuditLogs();
+      if (currentUser && currentUser.role === 'Admin') renderUsersTable();
+    }
+
+    function updateKPIs() {
+      const total = assets.length;
+      const passed = assets.filter(a => a.status === 'Pass').length;
+      const snags = assets.filter(a => a.status === 'Minor Snag').length;
+      const missing = assets.filter(a => a.status === 'Missing').length;
+      const audited = passed + snags + missing;
+
+      const passPct = total ? Math.round((passed / total) * 100) : 0;
+      const progressPct = total ? Math.round((audited / total) * 100) : 0;
+
+      document.getElementById('kpiTotalItems').textContent = total;
+      document.getElementById('badgeTotalCount').textContent = total;
+      document.getElementById('kpiPassedCount').textContent = passed;
+      document.getElementById('kpiPassedPct').textContent = `${passPct}%`;
+      document.getElementById('kpiSnagCount').textContent = snags;
+      document.getElementById('badgeSnagCount').textContent = snags + missing;
+      document.getElementById('kpiMissingCount').textContent = missing;
+      document.getElementById('kpiProgressText').textContent = `${progressPct}%`;
+      document.getElementById('kpiProgressBar').style.width = `${progressPct}%`;
+      document.getElementById('kpiAuditedFraction').textContent = `${audited} / ${total} audited`;
+      document.getElementById('badgeLogCount').textContent = auditLogs.length;
+    }
+
+    function getFilteredAssets() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const floor = document.getElementById('filterFloor').value;
+      const system = document.getElementById('filterSystem').value;
+      const status = document.getElementById('filterStatus').value;
+
+      return assets.filter(a => {
+        if (floor !== 'ALL' && a.floor !== floor) return false;
+        if (system !== 'ALL' && a.system !== system) return false;
+        if (status !== 'ALL' && a.status !== status) return false;
+        if (q) {
+          const haystack = `${a.id} ${a.name_en} ${a.name_kh} ${a.name_vi} ${a.specs} ${a.system} ${a.floor}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterFloor').value = 'ALL';
+      document.getElementById('filterSystem').value = 'ALL';
+      document.getElementById('filterStatus').value = 'ALL';
+      renderAssetTable();
+    }
+
+    function getStatusBadgeHTML(status) {
+      switch (status) {
+        case 'Pass':
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Pass</span>`;
+        case 'Minor Snag':
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">⚠ Snag</span>`;
+        case 'Missing':
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">✕ Missing</span>`;
+        default:
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">• Pending</span>`;
+      }
+    }
+
+    function renderAssetTable() {
+      const filtered = getFilteredAssets();
+      document.getElementById('filteredCountLabel').textContent = filtered.length;
+      const tbody = document.getElementById('assetTableBody');
+      const canAudit = currentUser && (currentUser.role === 'Admin' || currentUser.role === 'Auditor');
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">No matching equipment items found. Try clearing filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => {
+        const displayTitle = getLocalizedAssetName(a);
+        const secondaryTitle = currentLang !== 'en' ? `<div class="text-xs text-slate-500">${a.name_en}</div>` : '';
+        const qtyMismatch = a.status !== 'Pending' && Number(a.verifiedQty) !== Number(a.contractQty);
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 align-top whitespace-nowrap">
+              <span class="font-mono text-xs font-bold text-bidc-navy bg-bidc-light px-2 py-0.5 rounded">${a.id}</span>
+              <div class="text-[10px] text-slate-400 mt-1 md:hidden">${a.floor}</div>
+            </td>
+            <td class="py-3 px-4 align-top">
+              <div class="font-semibold text-slate-900 leading-snug">${displayTitle}</div>
+              ${secondaryTitle}
+              <div class="text-xs text-slate-500 mt-0.5">${a.specs}</div>
+              ${a.notes ? `<div class="mt-1 text-xs text-amber-800 bg-amber-50/80 px-2 py-0.5 rounded inline-block border border-amber-200/70">Note: ${a.notes}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 align-top hidden md:table-cell whitespace-nowrap">
+              <div class="text-xs font-semibold text-slate-700">${a.floor}</div>
+              <div class="text-[11px] text-slate-400">${a.system}</div>
+            </td>
+            <td class="py-3 px-4 align-top text-right whitespace-nowrap font-semibold text-slate-700">
+              ${a.contractQty} <span class="text-xs font-normal text-slate-400">${a.unit}</span>
+            </td>
+            <td class="py-3 px-4 align-top text-right whitespace-nowrap font-bold ${qtyMismatch ? 'text-red-600' : 'text-slate-900'}">
+              ${a.status === 'Pending' ? '—' : `${a.verifiedQty} <span class="text-xs font-normal text-slate-400">${a.unit}</span>`}
+            </td>
+            <td class="py-3 px-4 align-top text-center whitespace-nowrap">
+              ${getStatusBadgeHTML(a.status)}
+              ${a.auditor ? `<div class="text-[10px] text-slate-400 mt-1">by ${a.auditor}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 align-top text-right whitespace-nowrap">
+              ${canAudit
+                ? `<button onclick="openAuditModal('${a.id}')" class="px-3 py-1.5 rounded-xl bg-bidc-navy hover:bg-bidc-blue text-white text-xs font-semibold shadow-xs transition">
+                     ${a.status === 'Pending' ? 'Inspect' : 'Update'}
+                   </button>`
+                : `<span class="text-xs text-slate-400 italic">View Only</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSnagList() {
+      const snags = assets.filter(a => a.status === 'Minor Snag' || a.status === 'Missing');
+      const container = document.getElementById('snagListContainer');
+      const canAudit = currentUser && (currentUser.role === 'Admin' || currentUser.role === 'Auditor');
+
+      if (!snags.length) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200">
+            <div class="text-emerald-600 font-bold text-base">Zero Active Snags or Discrepancies</div>
+            <p class="text-xs text-slate-500 mt-1">All audited equipment currently meets BIDC Bank contract specifications.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = snags.map(a => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 ${a.status === 'Missing' ? 'border-l-red-600' : 'border-l-amber-500'} border border-slate-200 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-bidc-navy bg-bidc-light px-2 py-0.5 rounded">${a.id} • ${a.floor}</span>
+              ${getStatusBadgeHTML(a.status)}
+            </div>
+            <h4 class="font-bold text-slate-900 mt-2">${getLocalizedAssetName(a)}</h4>
+            <p class="text-xs text-slate-500">${a.specs}</p>
+            <div class="mt-2.5 bg-slate-50 rounded-xl p-2.5 text-xs space-y-1 border border-slate-100">
+              <div><strong>Contract vs Verified:</strong> ${a.contractQty} ${a.unit} vs <span class="text-red-600 font-bold">${a.verifiedQty} ${a.unit}</span></div>
+              <div><strong>Auditor Remarks:</strong> ${a.notes || 'No remarks entered'}</div>
+              <div class="text-slate-400">Logged by ${a.auditor || 'Inspector'} on ${a.lastAuditDate || 'N/A'}</div>
+              ${a.photoUrl ? `<div><a href="${a.photoUrl}" target="_blank" rel="noopener" class="text-sky-700 font-semibold hover:underline">↗ Open Full Photo in Google Drive</a></div>` : ''}
+            </div>
+            ${a.photoData ? `<img src="${a.photoData}" alt="Defect proof" class="mt-2.5 h-28 w-full object-cover rounded-xl border border-slate-200" />` : ''}
+          </div>
+          ${canAudit ? `
+            <div class="flex justify-end pt-2 border-t border-slate-100">
+              <button onclick="openAuditModal('${a.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                Re-Inspect / Mark Rectified
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderAuditLogs() {
+      const tbody = document.getElementById('auditLogsTableBody');
+      if (!auditLogs.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">No audit submissions logged yet. Click "Inspect" on any item to record a check.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = auditLogs.slice().reverse().map(log => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 whitespace-nowrap text-xs text-slate-500 font-mono">${log.timestamp}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap font-mono text-xs font-bold text-bidc-navy">${log.assetId}</td>
+          <td class="py-2.5 px-4 font-medium text-slate-800">${log.itemName}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap text-xs font-semibold text-slate-700">${log.auditor}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${getStatusBadgeHTML(log.result)}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap text-right font-bold">${log.verifiedQty}</td>
+          <td class="py-2.5 px-4 text-xs text-slate-600">
+            ${log.notes || '—'}
+            ${log.photoUrl ? `<a href="${log.photoUrl}" target="_blank" rel="noopener" class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold hover:underline">📷 Drive Photo</a>` : (log.hasPhoto ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">📷 Photo</span>` : '')}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. FIELD AUDIT MODAL & PHOTO COMPRESSION
+    // -------------------------------------------------------------------------
+    function openAuditModal(assetId) {
+      const asset = assets.find(a => a.id === assetId);
+      if (!asset) return;
+
+      activeAuditAssetId = assetId;
+      document.getElementById('modalAssetId').textContent = asset.id;
+      document.getElementById('modalAssetTitle').textContent = getLocalizedAssetName(asset);
+      document.getElementById('modalSystemZone').textContent = `${asset.system} • ${asset.floor}`;
+      document.getElementById('modalSpecs').textContent = asset.specs;
+      document.getElementById('modalContractQty').textContent = `${asset.contractQty} ${asset.unit}`;
+
+      // Set radio value
+      const targetRadio = document.querySelector(`input[name="auditResult"][value="${asset.status === 'Pending' ? 'Pass' : asset.status}"]`);
+      if (targetRadio) targetRadio.checked = true;
+
+      document.getElementById('modalVerifiedQty').value = asset.verifiedQty;
+      document.getElementById('modalAuditorName').value = currentUser ? currentUser.fullName : '';
+      document.getElementById('modalNotes').value = asset.notes || '';
+
+      currentModalPhotoBase64 = asset.photoData || '';
+      if (currentModalPhotoBase64) {
+        document.getElementById('modalPhotoPreviewImg').src = currentModalPhotoBase64;
+        document.getElementById('modalPhotoPreviewBox').classList.remove('hidden');
+      } else {
+        clearModalPhoto();
+      }
+
+      const modal = document.getElementById('auditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuditModal() {
+      const modal = document.getElementById('auditModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeAuditAssetId = null;
+    }
+
+    function handlePhotoSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Compress image via canvas so localStorage & Google Apps Script payloads stay fast
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          const scale = Math.min(1, MAX_WIDTH / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentModalPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('modalPhotoPreviewImg').src = currentModalPhotoBase64;
+          document.getElementById('modalPhotoPreviewBox').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearModalPhoto() {
+      currentModalPhotoBase64 = '';
+      document.getElementById('modalPhotoInput').value = '';
+      document.getElementById('modalPhotoPreviewImg').src = '';
+      document.getElementById('modalPhotoPreviewBox').classList.add('hidden');
+    }
+
+    async function submitAuditEntry(e) {
+      e.preventDefault();
+      if (!activeAuditAssetId) return;
+
+      const idx = assets.findIndex(a => a.id === activeAuditAssetId);
+      if (idx === -1) return;
+
+      const result = document.querySelector('input[name="auditResult"]:checked').value;
+      const verifiedQty = parseFloat(document.getElementById('modalVerifiedQty').value);
+      const auditor = document.getElementById('modalAuditorName').value.trim();
+      const notes = document.getElementById('modalNotes').value.trim();
+      const timestamp = new Date().toLocaleString('en-GB', { hour12: false });
+
+      // Update Master Asset record
+      assets[idx] = {
+        ...assets[idx],
+        status: result,
+        verifiedQty,
+        auditor,
+        notes,
+        lastAuditDate: timestamp,
+        photoData: currentModalPhotoBase64
+      };
+      saveAssets();
+
+      // Append immutable Audit Log
+      const logEntry = {
+        logId: 'LOG-' + Date.now(),
+        timestamp,
+        assetId: assets[idx].id,
+        itemName: assets[idx].name_en,
+        auditor,
+        result,
+        verifiedQty,
+        notes,
+        hasPhoto: Boolean(currentModalPhotoBase64)
+      };
+      auditLogs.push(logEntry);
+      saveLogs();
+
+      closeAuditModal();
+      refreshAllViews();
+      showToast(`Saved ${assets[idx].id} (${result}) & syncing to Google Cloud...`, 'success');
+
+      // Automatically push to your embedded Google Apps Script Web App
+      const gasUrl = getActiveGasUrl();
+      if (gasUrl) {
+        syncSingleRecordToCloud(gasUrl, assets[idx], logEntry);
+      }
+    }
+
+    function bulkMarkVisiblePass() {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      const filtered = getFilteredAssets();
+      const timestamp = new Date().toLocaleString('en-GB', { hour12: false });
+      let updatedCount = 0;
+
+      filtered.forEach(item => {
+        const idx = assets.findIndex(a => a.id === item.id);
+        if (idx !== -1 && assets[idx].status === 'Pending') {
+          assets[idx].status = 'Pass';
+          assets[idx].verifiedQty = assets[idx].contractQty;
+          assets[idx].auditor = currentUser.fullName;
+          assets[idx].lastAuditDate = timestamp;
+          updatedCount++;
+        }
+      });
+
+      saveAssets();
+      refreshAllViews();
+      showToast(`Marked ${updatedCount} pending items as Verified`, 'success');
+
+      if (updatedCount > 0 && getActiveGasUrl()) {
+        pushAllToGoogleSheets(true);
+      }
+    }
+
+    function bulkMarkVisiblePass() {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      const filtered = getFilteredAssets();
+      const timestamp = new Date().toLocaleString('en-GB', { hour12: false });
+
+      filtered.forEach(item => {
+        const idx = assets.findIndex(a => a.id === item.id);
+        if (idx !== -1 && assets[idx].status === 'Pending') {
+          assets[idx].status = 'Pass';
+          assets[idx].verifiedQty = assets[idx].contractQty;
+          assets[idx].auditor = currentUser.fullName;
+          assets[idx].lastAuditDate = timestamp;
+        }
+      });
+
+      saveAssets();
+      refreshAllViews();
+      showToast(`Marked pending filtered items as Verified`, 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. ADMIN USER MANAGEMENT
+    // -------------------------------------------------------------------------
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      tbody.innerHTML = users.map((u, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-slate-800">${u.username}</td>
+          <td class="py-3 px-4 text-slate-600">${u.fullName}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${u.role === 'Admin' ? 'bg-purple-100 text-purple-800' : u.role === 'Auditor' ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'}">
+              ${u.role}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right">
+            ${u.username !== 'admin.bidc'
+              ? `<button onclick="deleteUser(${idx})" class="text-xs text-red-600 hover:underline font-semibold">Remove</button>`
+              : `<span class="text-xs text-slate-400">Primary Admin</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function handleAddUser(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'Admin') return;
+
+      const username = document.getElementById('newUsername').value.trim();
+      const fullName = document.getElementById('newFullName').value.trim();
+      const password = document.getElementById('newPassword').value;
+      const role = document.getElementById('newUserRole').value;
+
+      const existingIdx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+      if (existingIdx !== -1) {
+        users[existingIdx] = { username, fullName, password, role };
+      } else {
+        users.push({ username, fullName, password, role });
+      }
+
+      saveUsers();
+      renderUsersTable();
+      renderRegisteredUsersPreview();
+      e.target.reset();
+      showToast(`User ${username} (${role}) saved`, 'success');
+      syncUsersToCloud();
+    }
+
+    function deleteUser(idx) {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      const target = users[idx];
+      if (target && (target.username === 'navin.chhuk' || target.username === 'admin.bidc')) {
+        showToast('Primary Admin accounts cannot be deleted.', 'error');
+        return;
+      }
+      users.splice(idx, 1);
+      saveUsers();
+      renderUsersTable();
+      renderRegisteredUsersPreview();
+      showToast('User removed', 'info');
+      syncUsersToCloud();
+    }
+
+    function resetAllAuditData() {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      localStorage.removeItem(STORAGE_KEYS.ASSETS);
+      localStorage.removeItem(STORAGE_KEYS.LOGS);
+      initState();
+      refreshAllViews();
+      showToast('All audit statuses reset to Pending baseline', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. PRINT / PDF REPORT & CSV EXPORT
+    // -------------------------------------------------------------------------
+    function prepareAndPrintReport() {
+      const total = assets.length;
+      const passed = assets.filter(a => a.status === 'Pass').length;
+      const snags = assets.filter(a => a.status === 'Minor Snag').length;
+      const missing = assets.filter(a => a.status === 'Missing').length;
+
+      document.getElementById('printReportDate').textContent = new Date().toLocaleDateString('en-GB');
+      document.getElementById('printGeneratedBy').textContent = currentUser ? currentUser.fullName : 'BIDC Admin';
+      document.getElementById('printTotal').textContent = total;
+      document.getElementById('printPassed').textContent = passed;
+      document.getElementById('printSnags').textContent = snags;
+      document.getElementById('printMissing').textContent = missing;
+
+      const tbody = document.getElementById('printReportTableBody');
+      tbody.innerHTML = assets.map(a => `
+        <tr>
+          <td style="font-family:monospace;font-weight:bold;">${a.id}</td>
+          <td>${getLocalizedAssetName(a)}<br><span style="color:#64748b;font-size:8pt;">${a.specs}</span></td>
+          <td>${a.floor}</td>
+          <td>${a.contractQty} ${a.unit}</td>
+          <td>${a.status === 'Pending' ? '-' : `${a.verifiedQty} ${a.unit}`}</td>
+          <td><strong>${a.status}</strong></td>
+          <td>${a.auditor ? `${a.auditor}: ` : ''}${a.notes || ''}</td>
+        </tr>
+      `).join('');
+
+      window.print();
+    }
+
+    function exportLogsCSV() {
+      const headers = ['Log_ID', 'Timestamp', 'Asset_ID', 'Item_Name', 'Auditor', 'Result', 'Verified_Qty', 'Notes'];
+      const rows = auditLogs.map(l => [
+        l.logId, `"${l.timestamp}"`, l.assetId, `"${l.itemName.replace(/"/g, '""')}"`,
+        `"${l.auditor}"`, l.result, l.verifiedQty, `"${(l.notes || '').replace(/"/g, '""')}"`
+      ]);
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `BIDC_SiemReap_Audit_Logs_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. GOOGLE APPS SCRIPT CLOUD SYNC (LOCKSERVICE CONCURRENCY)
+    // -------------------------------------------------------------------------
+    function updateSyncStatusBadge(text, state = 'online') {
+      const badge = document.getElementById('syncStatusBadge');
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncStatusText');
+      if (!label) return;
+
+      label.textContent = text;
+      if (state === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-950/90 text-amber-300 border border-amber-700';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+      } else if (state === 'offline') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-950/90 text-red-300 border border-red-800';
+        dot.className = 'w-2 h-2 rounded-full bg-red-400';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-emerald-300 border border-slate-700';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      }
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, url || DEFAULT_APPS_SCRIPT_URL);
+      updateSyncStatusBadge('Connected to Google Cloud', 'online');
+      showToast('Google Apps Script endpoint saved', 'success');
+      pullFromGoogleSheets(true);
+    }
+
+    function resetGasUrlToDefault() {
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, DEFAULT_APPS_SCRIPT_URL);
+      document.getElementById('gasUrlInput').value = DEFAULT_APPS_SCRIPT_URL;
+      updateSyncStatusBadge('Connected to Google Cloud', 'online');
+      showToast('Restored embedded BIDC Google Apps Script URL', 'success');
+      pullFromGoogleSheets(true);
+    }
+
+    async function postToAppsScript(gasUrl, payloadObj) {
+      // Use text/plain to avoid CORS preflight OPTIONS requests in Google Apps Script Web Apps
+      const response = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payloadObj)
+      });
+      return response.json().catch(() => ({ status: 'sent' }));
+    }
+
+    async function syncSingleRecordToCloud(gasUrl, asset, logEntry) {
+      try {
+        updateSyncStatusBadge('Syncing to Sheets...', 'syncing');
+        const res = await postToAppsScript(gasUrl, {
+          action: 'AUDIT_ITEM',
+          asset,
+          logEntry
+        });
+        if (res && res.photoUrl) {
+          const idx = assets.findIndex(a => a.id === asset.id);
+          if (idx !== -1) {
+            assets[idx].photoUrl = res.photoUrl;
+            saveAssets();
+          }
+        }
+        updateSyncStatusBadge('Synced with Google Cloud', 'online');
+      } catch (err) {
+        updateSyncStatusBadge('Offline (Cached Locally)', 'offline');
+      }
+    }
+
+    async function syncUsersToCloud() {
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) return;
+      try {
+        updateSyncStatusBadge('Syncing Users...', 'syncing');
+        await postToAppsScript(gasUrl, {
+          action: 'SYNC_USERS',
+          users
+        });
+        updateSyncStatusBadge('Synced with Google Cloud', 'online');
+      } catch (err) {
+        updateSyncStatusBadge('Offline (Cached Locally)', 'offline');
+      }
+    }
+
+    async function pushAllToGoogleSheets(silent = false) {
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) {
+        showToast('Please enter your deployed Google Apps Script Web App URL first.', 'error');
+        return;
+      }
+      try {
+        updateSyncStatusBadge('Pushing Master Seed...', 'syncing');
+        await postToAppsScript(gasUrl, {
+          action: 'SEED_MASTER',
+          assets,
+          users
+        });
+        updateSyncStatusBadge('Synced with Google Cloud', 'online');
+        if (!silent) showToast('All 252 items & users pushed to Google Sheets!', 'success');
+      } catch (err) {
+        updateSyncStatusBadge('Sync Error', 'offline');
+        if (!silent) showToast('Sync error: ' + err.message, 'error');
+      }
+    }
+
+    async function pullFromGoogleSheets(notify = false) {
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) return;
+      try {
+        updateSyncStatusBadge('Pulling Cloud Data...', 'syncing');
+        const res = await fetch(`${gasUrl}?action=GET_ALL&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && Array.isArray(data.assets) && data.assets.length) {
+          // Merge remote asset audit states into local 252-item master list
+          const remoteMap = new Map(data.assets.map(r => [r.id, r]));
+          assets = assets.map(localItem => {
+            const remote = remoteMap.get(localItem.id);
+            if (!remote) return localItem;
+            return {
+              ...localItem,
+              verifiedQty: remote.verifiedQty !== '' && remote.verifiedQty !== undefined ? Number(remote.verifiedQty) : localItem.verifiedQty,
+              status: remote.status || localItem.status,
+              notes: remote.notes !== undefined ? remote.notes : localItem.notes,
+              auditor: remote.auditor !== undefined ? remote.auditor : localItem.auditor,
+              lastAuditDate: remote.lastAuditDate !== undefined ? remote.lastAuditDate : localItem.lastAuditDate,
+              photoUrl: remote.photoUrl || localItem.photoUrl
+            };
+          });
+          saveAssets();
+
+          if (Array.isArray(data.logs) && data.logs.length) {
+            auditLogs = data.logs;
+            saveLogs();
+          }
+          if (Array.isArray(data.users) && data.users.length) {
+            users = data.users;
+            saveUsers();
+            renderRegisteredUsersPreview();
+          }
+
+          refreshAllViews();
+          updateSyncStatusBadge('Synced with Google Cloud', 'online');
+          if (notify) showToast(`Synced latest updates from Google Sheets`, 'success');
+        } else {
+          updateSyncStatusBadge('Connected (Ready to Seed)', 'online');
+          if (notify) showToast('Google Sheet is empty — click "Push Master Seed to Sheet" to initialize.', 'info');
+        }
+      } catch (err) {
+        updateSyncStatusBadge('Offline / Local Cache', 'offline');
+        if (notify) showToast('Could not reach Apps Script URL. Working from local cache.', 'error');
+      }
+    }
+
+    async function pushAllToGoogleSheets() {
+      const gasUrl = document.getElementById('gasUrlInput').value.trim();
+      if (!gasUrl) {
+        showToast('Please enter your deployed Google Apps Script Web App URL first.', 'error');
+        return;
+      }
+      try {
+        updateSyncStatusBadge('Pushing Seed...');
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'SEED_MASTER',
+            assets
+          })
+        });
+        updateSyncStatusBadge('Master Seed Pushed');
+        showToast('Master inventory pushed to Google Sheets!', 'success');
+      } catch (err) {
+        showToast('Sync error: ' + err.message, 'error');
+      }
+    }
+
+    async function pullFromGoogleSheets() {
+      const gasUrl = document.getElementById('gasUrlInput').value.trim();
+      if (!gasUrl) {
+        showToast('Please enter your deployed Google Apps Script Web App URL first.', 'error');
+        return;
+      }
+      try {
+        updateSyncStatusBadge('Pulling Cloud Data...');
+        const res = await fetch(`${gasUrl}?action=GET_ALL`);
+        const data = await res.json();
+        if (data && Array.isArray(data.assets) && data.assets.length) {
+          assets = data.assets;
+          saveAssets();
+          if (Array.isArray(data.logs)) {
+            auditLogs = data.logs;
+            saveLogs();
+          }
+          refreshAllViews();
+          updateSyncStatusBadge('Cloud Up-to-Date');
+          showToast(`Pulled ${assets.length} latest records from Google Sheets`, 'success');
+        } else {
+          showToast('Sheet is currently empty. Click "Push Master Seed" first.', 'info');
+        }
+      } catch (err) {
+        updateSyncStatusBadge('Pull Failed');
+        showToast('Could not fetch JSON (ensure Web App access is set to Anyone).', 'error');
+      }
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('appsScriptCodeBlock').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Code.gs copied to clipboard!', 'success');
+    }
+
+    function getAppsScriptTemplate() {
+      return `/**
+ * BIDC BANK SIEM REAP BRANCH - MULTI-USER AUDIT BACKEND
+ * Handles concurrent writes safely via LockService + Drive Photo Storage
+ */
+const SHEET_MASTER = 'Master_Assets';
+const SHEET_LOGS   = 'Audit_Logs';
+const SHEET_USERS  = 'Users';
+const PHOTO_FOLDER = 'BIDC_SiemReap_Audit_Photos';
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const masterSheet = ss.getSheetByName(SHEET_MASTER);
+  const logSheet = ss.getSheetByName(SHEET_LOGS);
+  const userSheet = ss.getSheetByName(SHEET_USERS);
+
+  const assets = masterSheet ? sheetToObjects(masterSheet) : [];
+  const logs = logSheet ? sheetToObjects(logSheet) : [];
+  const users = userSheet ? sheetToObjects(userSheet) : [];
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', assets, logs, users }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  // Prevent concurrent multi-user row collisions
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const masterHeaders = ['id','part','system','floor','name_en','name_kh','name_vi','specs','unit','contractQty','verifiedQty','status','notes','auditor','lastAuditDate','photoUrl'];
+    const logHeaders = ['logId','timestamp','assetId','itemName','auditor','result','verifiedQty','notes','photoUrl'];
+    const userHeaders = ['username','fullName','password','role'];
+
+    const masterSheet = getOrCreateSheet(ss, SHEET_MASTER, masterHeaders);
+    const logSheet = getOrCreateSheet(ss, SHEET_LOGS, logHeaders);
+    const userSheet = getOrCreateSheet(ss, SHEET_USERS, userHeaders);
+
+    let savedPhotoUrl = '';
+
+    if (payload.action === 'SEED_MASTER') {
+      masterSheet.clearContents();
+      masterSheet.appendRow(masterHeaders);
+      const rows = payload.assets.map(a => masterHeaders.map(h => a[h] !== undefined ? a[h] : ''));
+      if (rows.length) masterSheet.getRange(2, 1, rows.length, masterHeaders.length).setValues(rows);
+
+      if (Array.isArray(payload.users)) {
+        userSheet.clearContents();
+        userSheet.appendRow(userHeaders);
+        const uRows = payload.users.map(u => userHeaders.map(h => u[h] || ''));
+        if (uRows.length) userSheet.getRange(2, 1, uRows.length, userHeaders.length).setValues(uRows);
+      }
+    }
+
+    if (payload.action === 'SYNC_USERS' && Array.isArray(payload.users)) {
+      userSheet.clearContents();
+      userSheet.appendRow(userHeaders);
+      const uRows = payload.users.map(u => userHeaders.map(h => u[h] || ''));
+      if (uRows.length) userSheet.getRange(2, 1, uRows.length, userHeaders.length).setValues(uRows);
+    }
+
+    if (payload.action === 'AUDIT_ITEM') {
+      const a = payload.asset;
+      const log = payload.logEntry;
+      savedPhotoUrl = a.photoUrl || '';
+
+      if (a.photoData && a.photoData.startsWith('data:image')) {
+        savedPhotoUrl = saveBase64ImageToDrive(a.photoData, a.id + '_' + Date.now() + '.jpg');
+      }
+
+      // Update matching Asset_ID row in Master_Assets
+      const data = masterSheet.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (data[i][0] === a.id) {
+          masterSheet.getRange(i + 1, 11, 1, 6).setValues([[
+            a.verifiedQty, a.status, a.notes, a.auditor, a.lastAuditDate, savedPhotoUrl
+          ]]);
+          break;
+        }
+      }
+
+      // Append immutable row to Audit_Logs
+      logSheet.appendRow([
+        log.logId, log.timestamp, log.assetId, log.itemName,
+        log.auditor, log.result, log.verifiedQty, log.notes, savedPhotoUrl
+      ]);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'success', photoUrl: savedPhotoUrl }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function saveBase64ImageToDrive(base64Str, fileName) {
+  const folders = DriveApp.getFoldersByName(PHOTO_FOLDER);
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(PHOTO_FOLDER);
+  const contentType = base64Str.substring(5, base64Str.indexOf(';'));
+  const bytes = Utilities.base64Decode(base64Str.split(',')[1]);
+  const blob = Utilities.newBlob(bytes, contentType, fileName);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getUrl();
+}
+
+function getOrCreateSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+  }
+  return sheet;
+}
+
+function sheetToObjects(sheet) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  const headers = values[0];
+  return values.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  });
+}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. TOAST NOTIFICATIONS & BOOTSTRAP
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'success' ? 'bg-emerald-700 text-white' :
+                     type === 'error' ? 'bg-red-700 text-white' : 'bg-slate-800 text-white';
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', initState);
+  </script>
+</body>
+</html>
