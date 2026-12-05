@@ -431,6 +431,7 @@
                 <span>↑ Push Master Seed to Sheet</span>
               </button>
             </div>
+            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Please wait: the first sync can take 15–20 seconds while Google wakes the script. Wait for the confirmation message before clicking again — the status badge above shows the result.</p>
 
             <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1.5">
               <div class="font-bold text-slate-700">Quick Setup Guide (3 Minutes):</div>
@@ -1573,26 +1574,6 @@
       }
     }
 
-    function bulkMarkVisiblePass() {
-      if (!currentUser || currentUser.role !== 'Admin') return;
-      const filtered = getFilteredAssets();
-      const timestamp = new Date().toLocaleString('en-GB', { hour12: false });
-
-      filtered.forEach(item => {
-        const idx = assets.findIndex(a => a.id === item.id);
-        if (idx !== -1 && assets[idx].status === 'Pending') {
-          assets[idx].status = 'Pass';
-          assets[idx].verifiedQty = assets[idx].contractQty;
-          assets[idx].auditor = currentUser.fullName;
-          assets[idx].lastAuditDate = timestamp;
-        }
-      });
-
-      saveAssets();
-      refreshAllViews();
-      showToast(`Marked pending filtered items as Verified`, 'success');
-    }
-
     // -------------------------------------------------------------------------
     // 8. ADMIN USER MANAGEMENT
     // -------------------------------------------------------------------------
@@ -1863,59 +1844,6 @@
       } catch (err) {
         updateSyncStatusBadge('Offline / Local Cache', 'offline');
         if (notify) showToast('Could not reach Apps Script URL. Working from local cache.', 'error');
-      }
-    }
-
-    async function pushAllToGoogleSheets() {
-      const gasUrl = document.getElementById('gasUrlInput').value.trim();
-      if (!gasUrl) {
-        showToast('Please enter your deployed Google Apps Script Web App URL first.', 'error');
-        return;
-      }
-      try {
-        updateSyncStatusBadge('Pushing Seed...');
-        await fetch(gasUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'SEED_MASTER',
-            assets
-          })
-        });
-        updateSyncStatusBadge('Master Seed Pushed');
-        showToast('Master inventory pushed to Google Sheets!', 'success');
-      } catch (err) {
-        showToast('Sync error: ' + err.message, 'error');
-      }
-    }
-
-    async function pullFromGoogleSheets() {
-      const gasUrl = document.getElementById('gasUrlInput').value.trim();
-      if (!gasUrl) {
-        showToast('Please enter your deployed Google Apps Script Web App URL first.', 'error');
-        return;
-      }
-      try {
-        updateSyncStatusBadge('Pulling Cloud Data...');
-        const res = await fetch(`${gasUrl}?action=GET_ALL`);
-        const data = await res.json();
-        if (data && Array.isArray(data.assets) && data.assets.length) {
-          assets = data.assets;
-          saveAssets();
-          if (Array.isArray(data.logs)) {
-            auditLogs = data.logs;
-            saveLogs();
-          }
-          refreshAllViews();
-          updateSyncStatusBadge('Cloud Up-to-Date');
-          showToast(`Pulled ${assets.length} latest records from Google Sheets`, 'success');
-        } else {
-          showToast('Sheet is currently empty. Click "Push Master Seed" first.', 'info');
-        }
-      } catch (err) {
-        updateSyncStatusBadge('Pull Failed');
-        showToast('Could not fetch JSON (ensure Web App access is set to Anyone).', 'error');
       }
     }
 
