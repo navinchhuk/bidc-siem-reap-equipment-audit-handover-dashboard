@@ -1177,6 +1177,81 @@
     // -------------------------------------------------------------------------
     // 5. LANGUAGE & NAVIGATION TABS
     // -------------------------------------------------------------------------
+    // Translations for the language switcher (EN / KH / VI).
+    // setLanguage() reads from this dictionary; it was missing, so clicking
+    // a language button threw a ReferenceError and nothing translated.
+    const I18N = {
+      en: {
+        appTitle: 'Siem Reap Branch — Audit & Handover',
+        contractSubtitle: 'Contract: BIDC/271025/HDKT • Handover: 27 Nov 2026',
+        usernameLabel: 'Username',
+        passwordLabel: 'Password',
+        signInBtn: 'Sign In to Audit Workspace',
+        registeredAccountsTitle: 'Registered Branch Accounts',
+        headerTitle: 'BIDC Siem Reap — Equipment Audit',
+        exportPdfBtn: 'Export Audit PDF',
+        tabInventory: 'Asset Audit List',
+        tabSnags: 'Snag & Discrepancy Queue',
+        tabLogs: 'Audit Trail Logs',
+        tabSync: 'Cloud Sync & Apps Script',
+        tabUsers: 'User Management',
+        kpiTotal: 'Total Handover Items',
+        kpiPassed: 'Verified / Passed',
+        kpiSnags: 'Minor Snags',
+        kpiMissing: 'Missing / Mismatch',
+        kpiProgress: 'Audit Progress',
+        filterAllFloors: 'All Floors / Zones',
+        filterAllSystems: 'All Systems & Categories',
+        filterAllStatuses: 'All Audit Statuses'
+      },
+      kh: {
+        appTitle: 'សាខាសៀមរាប — សវនកម្ម និងការប្រគល់-ទទួល',
+        contractSubtitle: 'កិច្ចសន្យា៖ BIDC/271025/HDKT • ប្រគល់-ទទួល៖ 27 វិច្ឆិកា 2026',
+        usernameLabel: 'ឈ្មោះអ្នកប្រើ',
+        passwordLabel: 'ពាក្យសម្ងាត់',
+        signInBtn: 'ចូលទៅកាន់ផ្ទាំងសវនកម្ម',
+        registeredAccountsTitle: 'គណនីសាខាដែលបានចុះឈ្មោះ',
+        headerTitle: 'BIDC សៀមរាប — សវនកម្មឧបករណ៍',
+        exportPdfBtn: 'នាំចេញ PDF សវនកម្ម',
+        tabInventory: 'បញ្ជីសវនកម្មទ្រព្យសម្បត្តិ',
+        tabSnags: 'បញ្ជីបញ្ហា និងភាពមិនប្រក្រតី',
+        tabLogs: 'កំណត់ហេតុសវនកម្ម',
+        tabSync: 'សមកាលកម្ម Cloud និង Apps Script',
+        tabUsers: 'គ្រប់គ្រងអ្នកប្រើប្រាស់',
+        kpiTotal: 'ទំនិញប្រគល់-ទទួលសរុប',
+        kpiPassed: 'បានផ្ទៀងផ្ទាត់ / ឆ្លង',
+        kpiSnags: 'បញ្ហាតិចតួច',
+        kpiMissing: 'បាត់ / មិនត្រូវគ្នា',
+        kpiProgress: 'វឌ្ឍនភាពសវនកម្ម',
+        filterAllFloors: 'គ្រប់ជាន់ / តំបន់',
+        filterAllSystems: 'គ្រប់ប្រព័ន្ធ និងប្រភេទ',
+        filterAllStatuses: 'គ្រប់ស្ថានភាពសវនកម្ម'
+      },
+      vi: {
+        appTitle: 'Chi nhánh Siem Reap — Kiểm toán & Bàn giao',
+        contractSubtitle: 'Hợp đồng: BIDC/271025/HDKT • Bàn giao: 27 Th11 2026',
+        usernameLabel: 'Tên đăng nhập',
+        passwordLabel: 'Mật khẩu',
+        signInBtn: 'Đăng nhập vào Không gian Kiểm toán',
+        registeredAccountsTitle: 'Tài khoản Chi nhánh đã đăng ký',
+        headerTitle: 'BIDC Siem Reap — Kiểm toán Thiết bị',
+        exportPdfBtn: 'Xuất PDF Kiểm toán',
+        tabInventory: 'Danh sách Kiểm toán Tài sản',
+        tabSnags: 'Hàng đợi Khiếm khuyết & Sai lệch',
+        tabLogs: 'Nhật ký Kiểm toán',
+        tabSync: 'Đồng bộ Cloud & Apps Script',
+        tabUsers: 'Quản lý Người dùng',
+        kpiTotal: 'Tổng số Hạng mục Bàn giao',
+        kpiPassed: 'Đã xác minh / Đạt',
+        kpiSnags: 'Khiếm khuyết nhỏ',
+        kpiMissing: 'Thiếu / Không khớp',
+        kpiProgress: 'Tiến độ Kiểm toán',
+        filterAllFloors: 'Tất cả Tầng / Khu vực',
+        filterAllSystems: 'Tất cả Hệ thống & Danh mục',
+        filterAllStatuses: 'Tất cả Trạng thái Kiểm toán'
+      }
+    };
+
     function setLanguage(lang) {
       currentLang = lang;
       localStorage.setItem(STORAGE_KEYS.LANG, lang);
